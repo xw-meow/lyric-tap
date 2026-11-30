@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="夜航专辑封面">
+  <defs>
+    <linearGradient id="sky" x1="400" y1="0" x2="400" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111624"/>
+      <stop offset=".46" stop-color="#191b27"/>
+      <stop offset=".62" stop-color="#2a2020"/>
+      <stop offset=".75" stop-color="#0c0e15"/>
+      <stop offset="1" stop-color="#08090d"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0" cy="0" r="1" gradientTransform="translate(545 282) rotate(90) scale(212)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD5A4" stop-opacity=".48"/>
+      <stop offset=".55" stop-color="#E58A58" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#E58A58" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="545" y1="183" x2="545" y2="403" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC695"/>
+      <stop offset=".7" stop-color="#F08354"/>
+      <stop offset="1" stop-color="#D95F3E"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="400" y1="410" x2="400" y2="735" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#231d20"/>
+      <stop offset=".35" stop-color="#0e1119"/>
+      <stop offset="1" stop-color="#07080c"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="94" y1="78" x2="703" y2="728" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2EFE7" stop-opacity=".17"/>
+      <stop offset=".5" stop-color="#F2EFE7" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#F2EFE7" stop-opacity=".1"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="12" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".08"/></feComponentTransfer>
+    </filter>
+    <clipPath id="window">
+      <rect x="94" y="78" width="612" height="650" rx="310" />
+    </clipPath>
+    <clipPath id="world">
+      <rect x="70" y="70" width="660" height="660" rx="330"/>
+    </clipPath>
+  </defs>
+
+  <rect width="800" height="800" fill="#08090c"/>
+  <g clip-path="url(#window)">
+    <rect x="70" y="70" width="660" height="660" fill="url(#sky)"/>
+    <circle cx="545" cy="282" r="212" fill="url(#moon)"/>
+    <circle cx="545" cy="282" r="86" fill="url(#sun)"/>
+    <circle cx="545" cy="282" r="86" fill="none" stroke="#FFE0BE" stroke-opacity=".35"/>
+    <circle cx="545" cy="282" r="112" fill="none" stroke="#F2EFE7" stroke-opacity=".06"/>
+    <circle cx="545" cy="282" r="152" fill="none" stroke="#F2EFE7" stroke-opacity=".035"/>
+    <g fill="#F2EFE7">
+      <circle cx="198" cy="178" r="1.6" opacity=".55"/>
+      <circle cx="292" cy="132" r="1.1" opacity=".35"/>
+      <circle cx="652" cy="140" r="1.4" opacity=".5"/>
+      <circle cx="244" cy="292" r="1.1" opacity=".3"/>
+      <circle cx="430" cy="168" r="1.2" opacity=".38"/>
+      <circle cx="603" cy="428" r="1" opacity=".28"/>
+      <circle cx="158" cy="348" r="1.5" opacity=".42"/>
+    </g>
+    <path d="M70 468C156 443 227 452 309 468C399 486 492 493 730 456V740H70V468Z" fill="url(#sea)"/>
+    <path d="M70 468C156 443 227 452 309 468C399 486 492 493 730 456" stroke="#F2EFE7" stroke-opacity=".12" stroke-width="1.2"/>
+    <g stroke="#F2EFE7" stroke-opacity=".08">
+      <path d="M70 505C185 488 281 510 386 514C487 518 565 498 730 491"/>
+      <path d="M70 554C175 538 263 562 372 566C488 570 587 547 730 543"/>
+      <path d="M70 614C200 599 283 625 397 629C508 633 601 608 730 603"/>
+      <path d="M70 686C164 671 276 699 384 699C522 699 608 674 730 670"/>
+    </g>
+    <g opacity=".52">
+      <path d="M545 420V552" stroke="#F08354" stroke-width="2" stroke-opacity=".38"/>
+      <path d="M520 444V531M570 444V531" stroke="#F08354" stroke-width="1" stroke-opacity=".22"/>
+      <path d="M495 470V513M595 470V513" stroke="#F08354" stroke-width="1" stroke-opacity=".12"/>
+    </g>
+    <g fill="#0a0b10" opacity=".75">
+      <path d="M70 448L167 414L211 425L139 467L70 481V448Z"/>
+      <path d="M730 438L619 410L574 420L660 466L730 477V438Z"/>
+    </g>
+    <rect x="70" y="70" width="660" height="660" fill="url(#moon)" opacity=".18"/>
+  </g>
+
+  <rect x="94" y="78" width="612" height="650" rx="310" fill="none" stroke="url(#frame)" stroke-width="2"/>
+  <rect x="76" y="60" width="648" height="686" rx="324" fill="none" stroke="#F2EFE7" stroke-opacity=".045"/>
+
+  <g opacity=".7">
+    <path d="M400 742V776" stroke="#F2EFE7" stroke-opacity=".18" stroke-width="1"/>
+    <circle cx="400" cy="776" r="2.4" fill="#F06A45"/>
+  </g>
+  <g fill="#F2EFE7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="3.2" opacity=".38">
+    <text x="76" y="786">NIGHT FLIGHT</text>
+    <text x="724" y="786" text-anchor="end">01 / 09</text>
+  </g>
+  <rect width="800" height="800" filter="url(#grain)" opacity=".55"/>
+  <rect width="800" height="800" fill="none" stroke="#F2EFE7" stroke-opacity=".08" stroke-width="2"/>
+</svg>

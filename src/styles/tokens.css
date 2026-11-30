@@ -1,0 +1,42 @@
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --bg-deep: #070708;
+  --surface: #111113;
+  --surface-raised: #161618;
+  --surface-hover: #1c1c1f;
+  --surface-active: #222225;
+  --line: rgba(244, 241, 234, 0.085);
+  --line-strong: rgba(244, 241, 234, 0.15);
+  --line-faint: rgba(244, 241, 234, 0.045);
+  --text: #f2efe7;
+  --text-secondary: #a8a49b;
+  --text-tertiary: #716d65;
+  --text-faint: #4b4842;
+  --accent: #f06a45;
+  --accent-bright: #ff805a;
+  --accent-soft: rgba(240, 106, 69, 0.115);
+  --accent-line: rgba(240, 106, 69, 0.36);
+  --accent-ink: #1d0d07;
+  --danger: #e2635f;
+  --danger-soft: rgba(226, 99, 95, 0.12);
+  --focus: #ff8d6a;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 13px;
+  --radius-xl: 16px;
+
+  --font-ui: 'Instrument Sans Variable', 'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 18px 45px rgba(0, 0, 0, 0.22);
+  --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.48), 0 2px 0 rgba(255, 255, 255, 0.03) inset;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --header-height: 64px;
+  --page-pad: 22px;
+  --mono-tracking: 0.01em;
+}
