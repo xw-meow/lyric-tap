@@ -210,8 +210,6 @@ npm run preview    # 预览构建产物
 - [React](https://react.dev)、[Vite](https://vite.dev)、[Motion](https://motion.dev)、[Radix UI](https://www.radix-ui.com)、[Lucide](https://lucide.dev)
 - Instrument Sans 与 JetBrains Mono，SIL Open Font License
 
-素材与品牌资源清单见 [`assets.md`](assets.md)。
-
 ## 许可
 
 本项目以 [MIT License](LICENSE) 发布，可自由使用、修改与分发，请保留版权声明。示例音频与歌词版权归原作者所有。
