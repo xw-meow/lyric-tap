@@ -75,7 +75,6 @@ jobs:
             echo "COS_ENDPOINT=cos.${REGION}.myqcloud.com"
             echo "VITE_BASE=$BASE"
             echo "DEPLOY_TARGET=cos://${COS_BUCKET}${PREFIX:+/$PREFIX}"
-            echo "STATIC_SITE_URL=https://${COS_BUCKET}.cos-website.${REGION}.myqcloud.com${BASE}"
           } >> "$GITHUB_ENV"
 
           echo "Bucket: ${COS_BUCKET}"
@@ -160,18 +159,12 @@ jobs:
       - name: Write summary
         if: success()
         run: |
-          STATUS="$(curl -sL -o /dev/null -w '%{http_code}' --max-time 20 "$STATIC_SITE_URL" || true)"
-          if [ "$STATUS" != "200" ]; then
-            echo "::warning::Static website returned HTTP ${STATUS}. Enable COS static website and set index.html as the index document."
-          fi
-
           {
             echo "### Deployed to Tencent COS"
             echo ""
             echo "- Bucket: \`${COS_BUCKET}\`"
             echo "- Prefix: \`/${COS_PREFIX}\`"
             echo "- Base path: \`${VITE_BASE}\`"
-            echo "- Website: ${STATIC_SITE_URL} (HTTP ${STATUS})"
             echo "- Prune: \`${COS_PRUNE:-false}\`"
             echo "- Commit: \`${GITHUB_SHA}\`"
           } >> "$GITHUB_STEP_SUMMARY"
