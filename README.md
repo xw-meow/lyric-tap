@@ -100,6 +100,7 @@ LRC 导出只包含有时间戳的歌词行；注释和空行不会变成假的�
 - 宋体承担歌词展示，等宽字体承担时间码，界面文字使用 Instrument Sans / 系统中文无衬线。
 - 微交互：首页入场与浮动卡片、文件夹悬浮、打点涟漪与数字滚动、选中滑轨、逐字预览入场、完成庆祝。
 - 动效遵循 `prefers-reduced-motion`。
+- 品牌图标由 Codex 内置图像生成模型生成，网页内使用 PNG，不使用手绘 SVG。
 
 ## 本地与隐私
 
@@ -124,7 +125,7 @@ public/
 
 素材清单：`assets.md`
 
-- 品牌标记：`public/brand/mark.svg`
+- 品牌图标：`public/brand/logo.png`（Codex 生图模型生成，含 favicon 版本）
 - 示例封面：`public/assets/covers/suisui-xingchen.jpg`（从示例音频内嵌封面提取）
 - 默认封面：`public/assets/covers/default-cover.svg`
 - 噪点纹理：`public/assets/noise.svg`

@@ -135,9 +135,16 @@
 }
 
 .brand-mark {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
   flex: none;
+  display: block;
+  border-radius: 8px;
+  object-fit: cover;
+  user-select: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(29, 27, 46, 0.08);
 }
 
 .brand-copy {
@@ -3105,8 +3112,9 @@
   }
 
   .brand-mark {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
   }
 
   .masthead-track {
@@ -3632,8 +3640,9 @@
   }
 
   .stage .brand-mark {
-    width: 18px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
   }
 
   .stage-kicker {
