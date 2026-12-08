@@ -22,6 +22,7 @@ jobs:
       COS_BUCKET: ${{ vars.COS_BUCKET }}
       COS_PREFIX: ${{ vars.COS_PREFIX }}
       COS_REGION: ${{ vars.COS_REGION }}
+      COS_PRUNE: ${{ vars.COS_PRUNE }}
 
     steps:
       - name: Checkout
@@ -128,11 +129,13 @@ jobs:
           EOF
           trap 'rm -f "$CONFIG"' EXIT
 
+          # cp only needs PutObject; it does not probe the bucket like sync.
           # Upload everything except index.html first, so a new index never
           # points at assets that have not reached COS yet.
-          coscli sync dist/ "${DEPLOY_TARGET}/" \
+          coscli cp dist/ "${DEPLOY_TARGET}/" \
             --recursive \
             --exclude "index.html" \
+            --skip-dir \
             --routines 8 \
             --config-path "$CONFIG" \
             --meta "Cache-Control:public,max-age=3600"
@@ -142,14 +145,16 @@ jobs:
             --config-path "$CONFIG" \
             --meta "Cache-Control:no-cache"
 
-          # Remove objects from previous builds that are not in this one.
-          # COS_PREFIX must be dedicated to this site.
-          coscli sync dist/ "${DEPLOY_TARGET}/" \
-            --recursive \
-            --delete \
-            --force \
-            --routines 8 \
-            --config-path "$CONFIG"
+          # Optional cleanup. sync needs list/delete permissions in addition
+          # to PutObject, so it is opt-in. COS_PREFIX must be dedicated.
+          if [ "${COS_PRUNE:-false}" = "true" ]; then
+            coscli sync dist/ "${DEPLOY_TARGET}/" \
+              --recursive \
+              --delete \
+              --force \
+              --routines 8 \
+              --config-path "$CONFIG"
+          fi
 
       - name: Write summary
         if: success()
@@ -160,5 +165,6 @@ jobs:
             echo "- Bucket: \`${COS_BUCKET}\`"
             echo "- Prefix: \`/${COS_PREFIX}\`"
             echo "- Base path: \`${VITE_BASE}\`"
+            echo "- Prune: \`${COS_PRUNE:-false}\`"
             echo "- Commit: \`${GITHUB_SHA}\`"
           } >> "$GITHUB_STEP_SUMMARY"

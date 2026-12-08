@@ -202,10 +202,11 @@ npm run preview    # 预览构建产物
 | Variable | `COS_BUCKET` | 存储桶完整名称，例如 `lyric-tap-1250000000` |
 | Variable | `COS_PREFIX` | 部署目录，例如 `lyric-tap`；留空表示桶根目录 |
 | Variable | `COS_REGION` | 地域，例如 `ap-shanghai` |
+| Variable | `COS_PRUNE` | 可选。设为 `true` 时清理旧文件 |
 
-Secret 可以在组织级配置，仓库会继承。用于部署的密钥至少需要目标桶的列目录、上传与删除权限（例如 `cos:GetBucket`、`cos:PutObject`、`cos:DeleteObject`）。
+Secret 可以在组织级配置，仓库会继承。用于部署的密钥至少需要目标桶的上传权限（例如 `cos:PutObject`）；开启 `COS_PRUNE` 后还需要列目录与删除权限（例如 `cos:GetBucket`、`cos:DeleteObject`）。
 
-COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取，生产环境建议再绑定自定义域名或 CDN。工作流会接管 `COS_PREFIX` 目录，每次部署会删除该目录下不在本次构建中的旧文件，请不要与其他站点共用同一目录。
+COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取，生产环境建议再绑定自定义域名或 CDN。默认只上传、不删除旧文件；开启 `COS_PRUNE` 后，工作流会清理 `COS_PREFIX` 下不在本次构建中的对象，此时请不要与其他站点共用同一目录。
 
 `COS_PREFIX` 非空时，工作流会把 Vite 的 `base` 设为 `/<COS_PREFIX>/`，并同步调整页面里的静态资源路径。请使用 ASCII 路径，例如 `lyric-tap`。手动构建子路径：
 
@@ -213,7 +214,7 @@ COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象
 VITE_BASE=/lyric-tap/ npm run build
 ```
 
-工作流会先上传静态资源，再切换 `index.html`，最后清理旧文件。
+工作流会先上传静态资源，再切换 `index.html`，最后按需清理旧文件。
 
 ## 参与贡献
 
