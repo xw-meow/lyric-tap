@@ -206,7 +206,9 @@ npm run preview    # 预览构建产物
 
 Secret 可以在组织级配置，仓库会继承。用于部署的密钥至少需要目标桶的上传权限（例如 `cos:PutObject`）；开启 `COS_PRUNE` 后还需要列目录与删除权限（例如 `cos:GetBucket`、`cos:DeleteObject`）。
 
-COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取，生产环境建议再绑定自定义域名或 CDN。默认只上传、不删除旧文件；开启 `COS_PRUNE` 后，工作流会清理 `COS_PREFIX` 下不在本次构建中的对象，此时请不要与其他站点共用同一目录。
+COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取。不要用 COS 默认对象域名打开 HTML，浏览器会把它当成下载；请使用静态网站域名（`<bucket>.cos-website.<region>.myqcloud.com`）或绑定自定义域名 / CDN。
+
+默认只上传、不删除旧文件；开启 `COS_PRUNE` 后，工作流会清理 `COS_PREFIX` 下不在本次构建中的对象，此时请不要与其他站点共用同一目录。
 
 `COS_PREFIX` 非空时，工作流会把 Vite 的 `base` 设为 `/<COS_PREFIX>/`，并同步调整页面里的静态资源路径。请使用 ASCII 路径，例如 `lyric-tap`。手动构建子路径：
 
