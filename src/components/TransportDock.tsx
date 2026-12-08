@@ -62,7 +62,8 @@ export function TransportDock({
 
   return (
     <motion.footer
-      className="dock"
+      className="dock glass"
+      data-tour="dock"
       aria-label="播放与打点"
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}

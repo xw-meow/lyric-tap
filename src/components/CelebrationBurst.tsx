@@ -11,7 +11,7 @@ interface CelebrationBurstProps {
   burst: CelebrationPoint | null
 }
 
-const CREAM = '#f0e8db'
+const CREAM = '#4f63ff'
 const EMBER = '#ff6a3d'
 
 export function CelebrationBurst({ burst }: CelebrationBurstProps) {

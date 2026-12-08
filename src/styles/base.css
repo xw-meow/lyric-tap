@@ -5,7 +5,7 @@
 }
 
 html {
-  background: var(--bg-deep);
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -17,11 +17,8 @@ body,
 
 body {
   margin: 0;
-  background:
-    radial-gradient(1100px 620px at 10% -12%, rgba(255, 106, 61, 0.055), transparent 62%),
-    radial-gradient(980px 680px at 96% 2%, rgba(170, 148, 122, 0.05), transparent 64%),
-    var(--bg);
-  color: var(--text);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.5;
@@ -30,18 +27,6 @@ body {
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
   overflow: hidden;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url('/assets/noise.svg');
-  background-size: 200px 200px;
-  mix-blend-mode: soft-light;
 }
 
 button,
@@ -85,8 +70,8 @@ img {
 }
 
 ::selection {
-  background: rgba(255, 106, 61, 0.28);
-  color: var(--text);
+  background: rgba(79, 99, 255, 0.22);
+  color: var(--ink);
 }
 
 :focus-visible {
@@ -103,7 +88,7 @@ img {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(243, 236, 226, 0.14) transparent;
+  scrollbar-color: rgba(29, 27, 46, 0.16) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -116,14 +101,14 @@ img {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(243, 236, 226, 0.11);
+  background: rgba(29, 27, 46, 0.14);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(243, 236, 226, 0.2);
+  background: rgba(29, 27, 46, 0.24);
   background-clip: content-box;
   border: 2px solid transparent;
 }
@@ -145,12 +130,15 @@ img {
   top: 10px;
   left: 10px;
   z-index: 900;
-  padding: 8px 12px;
+  padding: 9px 13px;
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
-  background: var(--cream);
-  color: var(--cream-ink);
+  background: var(--glass-strong);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transform: translateY(-160%);
   transition: transform 160ms var(--ease-out);
 }

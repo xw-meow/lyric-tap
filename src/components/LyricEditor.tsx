@@ -381,7 +381,7 @@ export function LyricsPanel({
   }, [lines])
 
   return (
-    <section className="lyrics" aria-label="歌词编辑器">
+    <section className="lyrics glass" data-tour="lyrics" aria-label="歌词编辑器">
       <div className="lyrics-head">
         <div className="lyrics-heading">
           <h2 className="lyrics-label">歌词</h2>

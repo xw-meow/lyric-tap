@@ -23,8 +23,8 @@ interface WaveformProps {
   onSeek: (time: number) => void
 }
 
-const BASE_COLOR = 'rgba(243, 236, 226, 0.185)'
-const PLAYED_COLOR = '#f0e8db'
+const BASE_COLOR = 'rgba(29, 27, 46, 0.26)'
+const PLAYED_COLOR = '#5b68ff'
 
 function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3)

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="默认封面">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fdeffb"/>
+      <stop offset=".38" stop-color="#e9ecff"/>
+      <stop offset=".72" stop-color="#e4fbf4"/>
+      <stop offset="1" stop-color="#fff3e6"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(190 210) rotate(42) scale(360)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb1d8" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffb1d8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(640 250) rotate(130) scale(420)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a9bcff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#a9bcff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientTransform="translate(370 690) rotate(-30) scale(400)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9ff0d5" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#9ff0d5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="140" y1="120" x2="660" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="46"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="8" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".07"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#base)"/>
+  <circle cx="190" cy="210" r="300" fill="url(#glowA)" filter="url(#soft)"/>
+  <circle cx="640" cy="250" r="340" fill="url(#glowB)" filter="url(#soft)"/>
+  <circle cx="370" cy="690" r="320" fill="url(#glowC)" filter="url(#soft)"/>
+  <rect x="92" y="92" width="616" height="616" rx="92" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".7"/>
+  <g opacity=".82">
+    <rect x="300" y="318" width="20" height="112" rx="10" fill="#201d33"/>
+    <rect x="352" y="246" width="20" height="256" rx="10" fill="#201d33"/>
+    <rect x="404" y="356" width="20" height="86" rx="10" fill="#201d33"/>
+    <circle cx="470" cy="382" r="18" fill="#ff6a3d"/>
+  </g>
+  <text x="402" y="592" text-anchor="middle" fill="#201d33" fill-opacity=".38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="6">LYRICTAP</text>
+  <rect width="800" height="800" filter="url(#grain)" opacity=".6"/>
+  <rect x="1" y="1" width="798" height="798" rx="0" fill="none" stroke="#201d33" stroke-opacity=".06"/>
+</svg>

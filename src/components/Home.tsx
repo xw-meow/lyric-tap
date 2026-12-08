@@ -1,0 +1,152 @@
+import { motion } from 'motion/react'
+import { ArrowUpRight, Github, History, LoaderCircle, Play, Upload } from 'lucide-react'
+import { DEMO_ARTIST, DEMO_COVER_URL, DEMO_TITLE, GITHUB_URL } from '../data/demo'
+import { Brand } from './Brand'
+
+interface HomeProps {
+  busy: boolean
+  sessionTitle: string | null
+  onImport: () => void
+  onLoadDemo: () => void
+  onContinue: () => void
+}
+
+const ease = [0.16, 1, 0.3, 1] as const
+
+export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: HomeProps) {
+  return (
+    <div className="home">
+      <header className="home-nav">
+        <Brand full />
+        <a className="github-pill" href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+          <Github size={15} />
+          <span>GitHub</span>
+        </a>
+      </header>
+
+      <main className="home-main">
+        <div className="home-floats" aria-hidden="true">
+          <motion.div
+            className="home-float float-a"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.8, ease }}
+          >
+            <span className="float-bars">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>逐句打点</span>
+          </motion.div>
+          <motion.div
+            className="home-float float-b"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.62, duration: 0.8, ease }}
+          >
+            <span className="float-time">01:24.36</span>
+            <span>波形同步</span>
+          </motion.div>
+          <motion.div
+            className="home-float float-c"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.74, duration: 0.8, ease }}
+          >
+            <span className="float-tag">LRC</span>
+            <span>导出</span>
+          </motion.div>
+        </div>
+
+        <motion.div
+          className="home-hero"
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease }}
+        >
+          <span className="home-eyebrow">LOCAL · LYRIC TIMING</span>
+          <h1 className="home-title">
+            把歌词，<em>落在拍子上。</em>
+          </h1>
+          <p className="home-sub">导入一首歌，逐句记录时间，导出标准 LRC。</p>
+        </motion.div>
+
+        <motion.div
+          className="home-options"
+          initial="hidden"
+          animate="show"
+          variants={{ show: { transition: { staggerChildren: 0.09, delayChildren: 0.2 } } }}
+        >
+          <motion.button
+            type="button"
+            className="home-option is-primary"
+            onClick={onImport}
+            variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }}
+            transition={{ duration: 0.7, ease }}
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.985 }}
+          >
+            <span className="home-option-icon">
+              <Upload size={22} strokeWidth={1.8} />
+            </span>
+            <span className="home-option-copy">
+              <span className="home-option-title">导入歌曲</span>
+              <span className="home-option-text">MP3 · M4A · WAV · FLAC</span>
+            </span>
+            <ArrowUpRight className="home-option-arrow" size={18} />
+          </motion.button>
+
+          <motion.button
+            type="button"
+            className="home-option is-demo"
+            onClick={onLoadDemo}
+            disabled={busy}
+            variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }}
+            transition={{ duration: 0.7, ease }}
+            whileHover={busy ? undefined : { y: -4 }}
+            whileTap={busy ? undefined : { scale: 0.985 }}
+          >
+            <span className="home-option-cover">
+              <img src={DEMO_COVER_URL} alt="" />
+              <span className="home-option-play">
+                {busy ? <LoaderCircle size={13} className="spin" /> : <Play size={13} fill="currentColor" />}
+              </span>
+            </span>
+            <span className="home-option-copy">
+              <span className="home-option-title">{busy ? '正在加载…' : '查看示例'}</span>
+              <span className="home-option-text">
+                {DEMO_TITLE} · {DEMO_ARTIST}
+              </span>
+            </span>
+            <ArrowUpRight className="home-option-arrow" size={18} />
+          </motion.button>
+        </motion.div>
+
+        {sessionTitle ? (
+          <motion.button
+            type="button"
+            className="home-continue"
+            onClick={onContinue}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
+          >
+            <History size={14} />
+            <span>继续上次工程</span>
+            <strong>{sessionTitle}</strong>
+          </motion.button>
+        ) : null}
+      </main>
+
+      <footer className="home-foot">
+        <a className="home-foot-link" href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+          <Github size={14} />
+          开源在 GitHub
+        </a>
+        <span className="home-foot-note">本地运行 · 音频不上传</span>
+      </footer>
+    </div>
+  )
+}
