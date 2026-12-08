@@ -2,6 +2,29 @@
   "name": "lyric-tap",
   "private": true,
   "version": "0.1.0",
+  "description": "本地优先的歌词打点工具：导入音频与歌词，逐句打点、预览并导出标准 LRC。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xw-meow/lyric-tap.git"
+  },
+  "homepage": "https://github.com/xw-meow/lyric-tap#readme",
+  "bugs": {
+    "url": "https://github.com/xw-meow/lyric-tap/issues"
+  },
+  "keywords": [
+    "lrc",
+    "lyrics",
+    "lyric-timing",
+    "karaoke",
+    "lyric-editor",
+    "react",
+    "vite",
+    "local-first"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

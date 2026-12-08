@@ -1,136 +1,217 @@
+<div align="center">
+
+<img src="public/brand/favicon-128.png" width="76" height="76" alt="词拍 LyricTap" />
+
 # 词拍 LyricTap
 
-把歌词拍到音乐上的本地工具。导入一首歌，逐句记录时间，预览，导出标准 LRC。
+**把歌词，拍到音乐上。**
 
-![首页](screenshots/home.png)
+导入音频与歌词，逐句打点、精修、预览，导出标准 LRC。全程在浏览器本地完成。
 
-## 开始
+<sub>A local-first lyric timing studio for LRC. No upload, no account.</sub>
+
+<br />
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-4f63ff?style=flat-square)](LICENSE) [![React 19](https://img.shields.io/badge/React-19-4f63ff?style=flat-square&logo=react&logoColor=white)](https://react.dev) [![Vite 7](https://img.shields.io/badge/Vite-7-7a4fe0?style=flat-square&logo=vite&logoColor=white)](https://vite.dev) [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![Local-first](https://img.shields.io/badge/local--first-no%20upload-ff6a3d?style=flat-square)](#本地优先)
+
+</div>
+
+![词拍工作台](screenshots/workspace.png)
+
+*工作台：左侧是曲目、封面与逐句微调，中间是歌词列表，底部固定播放与打点。*
+
+## 简介
+
+词拍（LyricTap）把「听歌对时间」压缩成一个循环：选中一句，播放，按下 `Space`；当前时间写入这一行，选中自动跳到下一句，音乐不中断。打偏了就用 `[` / `]` 精修毫秒，或者按 `Delete` 清掉重来。
+
+它不需要账号，也不上传音频。解码、波形与 BPM 分析、封面和标签读取、工程保存，全部在浏览器内完成。
+
+## 功能
+
+- **逐句打点**：`Space` 记录当前行并跳到下一句，连续按键即可完成整首。
+- **毫秒精修**：`[` / `]` 每次 10ms，`Shift` 加速到 100ms；左侧面板提供 ±10 / ±100 按钮。
+- **打点补偿**：全局 ±300ms 偏移，补偿蓝牙耳机或设备延迟。
+- **歌词导入**：标准 LRC、增强 LRC、纯文本；支持粘贴、选择文件或拖入 `.lrc` / `.txt`。
+- **音频元数据**：读取 MP3 / FLAC / M4A 的内嵌封面、标题与艺人；缺失时回退默认封面。
+- **全屏预览**：逐字入场、唱片旋转、响应式舞台，适合投屏或现场对拍。
+- **复制与导出**：一键复制或下载 LRC；导出文件为 UTF-8（带 BOM），只写入已经打点的行。
+- **自动保存**：工程与音频存入 IndexedDB，刷新或重新打开后继续编辑。
+- **响应式**：桌面、平板与手机共用一套界面，移动端也能直接打点。
+
+## 快速开始
+
+需要 Node.js 20.19+ 或 22.12+，以及 npm。
 
 ```bash
+git clone https://github.com/xw-meow/lyric-tap.git
+cd lyric-tap
 npm install
 npm run dev
 ```
 
-打开 `http://localhost:4173`。生产构建：
+打开 <http://localhost:4173>。生产构建与本地预览：
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## 首页
+项目没有后端、数据库或环境变量，构建产物是纯静态文件。若部署在子路径，需要在 `vite.config.ts` 中设置 `base`。
 
-进入后有两个入口：
+## 使用
 
-- **导入歌曲**：选择本地音频，自动读取内嵌封面、标题、艺人与内嵌歌词（如果存在）。
-- **查看示例**：载入示例曲目《岁岁与星辰》与歌词。
+### 导入
 
-如果有上次编辑的工程，首页会额外显示「继续上次工程」。
+首页点击「导入歌曲」选择本地音频，或点击「查看示例」载入《岁岁与星辰》。支持 MP3、M4A、AAC、WAV、FLAC、OGG、OPUS，实际解码能力取决于浏览器。歌曲封面、标题与艺人会尽量从音频标签中读取；存在未完成工程时，首页会额外显示「继续上次工程」。
 
-![工作台](screenshots/desktop.png)
+歌词可以通过工具栏的导入按钮粘贴、选择文件，或直接把 `.lrc` / `.txt` 拖进窗口。
 
-## 第一次使用
+![首页](screenshots/home.png)
 
-进入工作台后会自动开始一次 4 步的聚焦式引导：
+### 打点
 
-1. 选一句歌词
-2. 播放并打点
-3. 微调毫秒
-4. 复制 / 导出
+播放后选中一句，按 `Space` 记录当前时间并自动跳到下一句；播放不会中断。`K` 播放 / 暂停，`J` / `L` 快退 / 快进 2 秒，`↑` / `↓` 切换当前句。
 
-引导只会在第一次进入时自动出现；之后可以通过右上角 **? → 使用引导** 随时重看。
+每一行的时间都可以在左侧面板里继续微调。清空单行时间按 `Delete` / `Backspace`，它会清除当前行并选中上一句；清空全部时间需要二次确认，执行后仍可撤销。
 
-![使用引导](screenshots/tour.png)
+### 预览与导出
 
-## 功能
+按 `P` 打开全屏预览：当前句逐字入场，封面唱片随播放旋转，`Esc` 退出。预览与工作台共用同一份时间数据，改完即可检查。
 
-- **打点**：播放音乐，选中一句，按 `Space` 记录当前时间并自动跳到下一句。
-- **精修**：`↑` / `↓` 选句，`[` / `]` 微调 10ms，`Shift` + 括号微调 100ms；左侧面板可 ±10 / ±100ms 微调，并支持打点补偿。
-- **清除时间**：`Delete` / `Backspace` 清除当前句时间并自动选中上一句，可连续按；工具栏的清空按钮可以一次性移除全部时间，执行前二次确认，且仍可撤销。
-- **歌词导入**：支持标准 LRC、增强 LRC（行内时间戳会被忽略）、纯文本；支持 `.lrc` / `.txt` 拖入。`[Verse - ...]` 这类方括号行会作为段落注释；空行会保留为视觉分隔，二者都不计入歌词行数。LRC 的 `[ti:]` / `[ar:]` 会同步到曲目信息。
-- **封面与元数据**：优先解析音频文件内嵌的封面、标题与艺人（MP3 / FLAC / M4A），没有封面时使用默认封面；封面上的文字只显示歌曲名，并带遮罩保证可读性。
-- **预览**：全屏歌词舞台，逐字入场，唱片随播放旋转；亮色玻璃与柔和渐变。
-- **复制 / 导出**：同为次级按钮，复制或下载 UTF-8（带 BOM）LRC；只写入已打点的歌词行。
-- **保存**：工程与音频自动保存在 IndexedDB，刷新后恢复；曲目名可在标题栏内联修改。
-- **布局**：外壳固定，只有歌词区域滚动；播放 / 打点 Dock 始终停留在底部。
-- **开源**：首页与工作台都提供 GitHub 入口。
+复制与导出是同级操作：复制写入剪贴板，导出下载 `.lrc`。导出文件使用 UTF-8 编码并带 BOM，只包含有时间戳的歌词行。
 
 ![全屏预览](screenshots/preview.png)
 
-<img src="screenshots/mobile.png" width="272" alt="移动端工作台" /> <img src="screenshots/mobile-preview.png" width="272" alt="移动端预览" />
+### 首次引导
+
+第一次进入工作台时会出现 4 步聚焦引导：选句、打点、微调、复制 / 导出。可以随时跳过；之后通过右上角 **? → 使用引导** 重新打开。
+
+![使用引导](screenshots/tour.png)
 
 ## 快捷键
 
-| 键 | 动作 |
+| 快捷键 | 动作 |
 | --- | --- |
-| `Space` | 给当前行打点 |
+| `Space` | 给当前句打点 |
 | `K` | 播放 / 暂停 |
+| `J` / `L` | 快退 / 快进 2 秒 |
 | `↑` / `↓` | 上一句 / 下一句 |
-| `Enter` | 编辑当前歌词 |
+| `Enter` | 编辑当前句 |
 | `[` / `]` | 微调 10ms |
 | `Shift` + `[` / `]` | 微调 100ms |
-| `J` / `L` | 快退 / 快进 2 秒 |
-| `Delete` / `Backspace` | 清除当前时间，选中上一句 |
+| `Delete` / `Backspace` | 清除当前时间并选中上一句 |
 | `P` | 全屏预览 |
 | `?` | 快捷键一览 |
 | `⌘Z` / `Ctrl+Z` | 撤销 |
 | `Esc` | 退出编辑 / 关闭浮层 |
 
-## 示例曲目
+焦点在输入框、菜单或对话框内时，快捷键不会拦截按键。
 
-- 《岁岁与星辰》 — Ant Antilmid
-- 音频：`public/demo/岁岁与星辰.mp3`（内嵌封面与标题）
-- 歌词：`public/demo/岁岁与星辰.txt`
-- 示例歌词默认未打点，方便跟着引导练习。
-
-## 结构行约定
+## 歌词格式
 
 ```text
-[Intro - 前奏描述]   ← 段落注释，不计数
-                      ← 空行，保留为视觉分隔，不计数
-[Verse 1]             ← 段落注释
-真正的歌词行            ← 参与计数 / 打点
+[Intro - 前奏描述]
+
+[Verse 1]
+指针在木质时钟里轻挪脚步
 ```
 
-LRC 导出只包含有时间戳的歌词行；注释和空行不会变成假的时间戳。
+不以时间戳开头的方括号行是段落注释，空行是视觉分隔；只有普通文本行会被计数和打点。
+
+- `[mm:ss.cc]` 是时间戳；其他整行方括号会识别为段落注释。
+- 增强 LRC 的 `<mm:ss.cc>` 逐字时间戳在导入时会被忽略，导出仍为逐行 LRC。
+- `[ti:]`、`[ar:]`、`[al:]` 会同步到曲目信息。
+- 同一句带多个时间戳时，会展开成多行。
+- 导出只包含有时间戳的歌词行；注释与空行不会生成假的时间戳。
+
+## 本地优先
+
+音频解码、波形与 BPM 分析、封面与标签解析、LRC 生成都在浏览器内完成。没有上传接口，没有账号体系，也没有统计脚本。
+
+工程与音频保存在当前浏览器的 IndexedDB 中。清理站点数据、切换浏览器或使用无痕模式，都可能丢失工程；需要长期保存时请导出 LRC。
+
+## 浏览器支持
+
+支持现代浏览器：Chrome、Edge、Safari、Firefox。应用依赖 Web Audio API 与 IndexedDB；不支持 Internet Explorer。
+
+## 移动端
+
+工作台、歌词导入与预览共用同一套布局。窄屏下会收起次要操作，播放、波形与打点固定在底部，单手也能完成逐句打点。
+
+<p align="center">
+  <img src="screenshots/mobile.png" width="280" alt="移动端工作台" />
+  <img src="screenshots/mobile-preview.png" width="280" alt="移动端预览" />
+</p>
 
 ## 设计
 
-- 亮色毛玻璃 + 柔和渐变背景，浮动光斑与细颗粒纹理；所有面板使用统一的玻璃层、描边与柔和投影。
-- 宋体承担歌词展示，等宽字体承担时间码，界面文字使用 Instrument Sans / 系统中文无衬线。
-- 微交互：首页入场与浮动卡片、文件夹悬浮、打点涟漪与数字滚动、选中滑轨、逐字预览入场、完成庆祝。
-- 动效遵循 `prefers-reduced-motion`。
-- 品牌图标由 Codex 内置图像生成模型生成（最终选用 logo-e：手写歌词线 + 橙色拍点；为了 24px 下的辨识度做了裁切与描边适配），网页内使用 PNG，不使用手绘 SVG。
+亮色毛玻璃与柔和极光渐变，叠加浮动光斑和细颗粒纹理；歌词使用宋体，时间码使用等宽字体。打点涟漪、数字滚动、逐字预览入场等微交互都遵循 `prefers-reduced-motion`。
 
-## 本地与隐私
+## 技术栈
 
-音频解码、波形 / BPM 分析、封面与标签解析全部在浏览器本地完成，不上传任何数据。
+| 类别 | 技术 |
+| --- | --- |
+| 界面 | React 19 · TypeScript |
+| 构建 | Vite 7 |
+| 动效 | Motion |
+| 组件原语 | Radix UI |
+| 图标 | Lucide |
+| 音频 | Web Audio API |
+| 存储 | IndexedDB |
+| 字体 | Instrument Sans · JetBrains Mono · 宋体 |
 
-## 结构
+## 项目结构
 
 ```text
 src/
-  components/        Home / GuideTour / AuroraBackground / 工作台组件
-  components/ui/     Button / Dialog / Slider / Toast / Popover…
-  hooks/             音频播放器
-  lib/               LRC、音频分析、音频标签与封面解析、IndexedDB
-  data/demo.ts       示例与链接常量
-  styles/            tokens / base / ui / app
+  components/       首页、工作台、预览、引导与各面板
+  components/ui/    Button / Dialog / Slider / Toast / Popover…
+  hooks/            音频播放器
+  lib/              LRC、音频分析、标签与封面解析、IndexedDB
+  data/             示例与链接常量
+  styles/           设计变量、基础样式、组件样式
 public/
-  demo/              示例音频与歌词
-  assets/            默认封面、示例封面、噪点纹理
+  brand/            Logo 与 favicon
+  demo/             示例音频与歌词
+  assets/           默认封面、示例封面、噪点纹理
+screenshots/        README 产品图
 ```
 
-## 素材
+## 开发
 
-素材清单：`assets.md`
+```bash
+npm run dev        # 开发服务器，端口 4173
+npm run lint       # TypeScript 类型检查
+npm run build      # 类型检查 + 生产构建
+npm run preview    # 预览构建产物
+```
 
-- 品牌图标：`public/brand/logo.png`（Codex 生图模型生成，含 favicon 版本）
-- 示例封面：`public/assets/covers/suisui-xingchen.jpg`（从示例音频内嵌封面提取）
-- 默认封面：`public/assets/covers/default-cover.svg`
-- 噪点纹理：`public/assets/noise.svg`
-- 图标：`lucide-react`（ISC）
+提交前请确保 `npm run lint` 与 `npm run build` 通过。当前项目以类型检查和手动回归为主，尚未配置自动化测试。
 
-## 链接
+## 参与贡献
 
-- GitHub：https://github.com/xw-meow/lyric-tap
+欢迎提交 Issue 与 Pull Request。
+
+- 报告问题时请附上浏览器、操作系统、复现步骤；界面问题请附截图。
+- 提交 PR 前先开 Issue 讨论较大的改动，避免重复实现。
+- 保持现有视觉语言与简短文案；涉及界面的改动请附前后对比截图。
+- 不要提交受版权保护的音频或歌词。示例素材仅用于功能演示。
+
+## 已知限制
+
+- 只处理逐行 LRC，不导出逐字（增强 LRC）时间戳。
+- 内嵌封面与标签支持常见 MP3 / FLAC / M4A；异常文件会回退到默认封面。
+- 工程只保存在当前浏览器，暂不提供云同步或跨设备迁移。
+- 移动端可以打点，但大量精修仍建议使用桌面端。
+
+## 致谢
+
+- 示例曲目《岁岁与星辰》—— Ant Antilmid
+- [React](https://react.dev)、[Vite](https://vite.dev)、[Motion](https://motion.dev)、[Radix UI](https://www.radix-ui.com)、[Lucide](https://lucide.dev)
+- Instrument Sans 与 JetBrains Mono，SIL Open Font License
+
+素材与品牌资源清单见 [`assets.md`](assets.md)。
+
+## 许可
+
+本项目以 [MIT License](LICENSE) 发布，可自由使用、修改与分发，请保留版权声明。示例音频与歌词版权归原作者所有。
