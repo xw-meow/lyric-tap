@@ -66,11 +66,12 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease }}
         >
-          <span className="home-eyebrow">LOCAL · LYRIC TIMING</span>
+          <span className="home-eyebrow">本地 · 歌词打点</span>
           <h1 className="home-title">
-            把歌词，<em>落在拍子上。</em>
+            <span className="home-title-line">词拍，</span>
+            <em className="home-title-line">聚焦在音乐与歌词的节拍上。</em>
           </h1>
-          <p className="home-sub">导入一首歌，逐句记录时间，导出标准 LRC。</p>
+          <p className="home-sub">导入歌曲歌词，然后制作标准的LRC并导出</p>
         </motion.div>
 
         <motion.div

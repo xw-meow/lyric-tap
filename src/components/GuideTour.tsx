@@ -1,33 +1,52 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from './ui/button'
+import { Kbd } from './ui/kbd'
 
 interface TourStep {
   target: string
   title: string
-  text: string
+  body: ReactNode
 }
 
 const STEPS: TourStep[] = [
   {
     target: '[data-tour="lyrics"]',
     title: '选一句歌词',
-    text: '点击任意一行，或按 ↑ ↓ 切换当前句。',
+    body: (
+      <>
+        点击任意一行，或按 <Kbd>↑</Kbd>
+        <Kbd>↓</Kbd> 切换当前句。
+      </>
+    ),
   },
   {
     target: '[data-tour="dock"]',
     title: '播放并打点',
-    text: '按 Space 记录当前时间，并自动跳到下一句；K 播放 / 暂停。',
+    body: (
+      <>
+        播放时按 <Kbd>Space</Kbd> 记录时间并跳到下一句，<Kbd>K</Kbd> 播放 / 暂停。
+      </>
+    ),
   },
   {
     target: '[data-tour="selection"]',
     title: '微调毫秒',
-    text: '用 ±10 / ±100ms 校正时间，打点补偿在下方。',
+    body: (
+      <>
+        按 <Kbd>[</Kbd>
+        <Kbd>]</Kbd> 微调 10ms，<Kbd>Shift</Kbd> + 括号微调 100ms。
+      </>
+    ),
   },
   {
     target: '[data-tour="actions"]',
     title: '带走成果',
-    text: '复制或导出标准 LRC，工程会自动保存在本地。',
+    body: (
+      <>
+        按 <Kbd>P</Kbd> 全屏预览，复制或导出标准 LRC。
+      </>
+    ),
   },
 ]
 
@@ -192,7 +211,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
           </span>
         </div>
         <h2 className="tour-title">{step.title}</h2>
-        <p className="tour-text">{step.text}</p>
+        <p className="tour-text">{step.body}</p>
         <div className="tour-actions">
           <Button variant="ghost" size="sm" className="tour-skip" onClick={onClose}>
             跳过

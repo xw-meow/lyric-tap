@@ -161,7 +161,13 @@ export function AppHeader({
           <Github size={15} />
         </a>
 
-        <span className="masthead-gap" aria-hidden="true" />
+        <Tooltip content="全屏预览">
+          <Button variant="quiet" size="icon-sm" aria-label="全屏预览" onClick={onPreview}>
+            <Maximize2 size={15} />
+          </Button>
+        </Tooltip>
+
+        <span className="masthead-actions-divider" aria-hidden="true" />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -187,11 +193,6 @@ export function AppHeader({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Tooltip content="全屏预览">
-          <Button variant="quiet" size="icon-sm" aria-label="全屏预览" onClick={onPreview}>
-            <Maximize2 size={15} />
-          </Button>
-        </Tooltip>
 
         <Tooltip content={canExport ? '复制 LRC' : '暂无已打点歌词'}>
           <Button

@@ -135,10 +135,9 @@
 }
 
 .brand-mark {
-  width: 24px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
   flex: none;
-  color: var(--ink);
 }
 
 .brand-copy {
@@ -175,10 +174,6 @@
   background: transparent;
   text-align: left;
   transition: background 180ms var(--ease-out);
-}
-
-.brand-button:hover {
-  background: rgba(255, 255, 255, 0.5);
 }
 
 /* ============================================================== masthead */
@@ -297,8 +292,12 @@
   gap: 5px;
 }
 
-.masthead-gap {
-  width: 2px;
+.masthead-actions-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  flex: none;
+  background: var(--line-strong);
 }
 
 .masthead-import,
@@ -469,8 +468,10 @@
   flex-direction: column;
   gap: 9px;
   padding: 14px 15px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: none;
 }
 
 .selection.is-empty {
@@ -1892,23 +1893,6 @@
   max-width: 780px;
 }
 
-.stage-index {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 26px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.stage-index-rule {
-  width: 46px;
-  height: 1px;
-  background: var(--line-strong);
-}
 
 .stage-line-wrap {
   display: flex;
@@ -2471,8 +2455,13 @@
 .tour-text {
   margin-top: 7px;
   font-size: 12.5px;
-  line-height: 1.65;
+  line-height: 2;
   color: var(--ink-2);
+}
+
+.tour-text .kbd {
+  margin: 0 2px;
+  vertical-align: middle;
 }
 
 .tour-actions {
@@ -2567,7 +2556,7 @@
   position: relative;
   z-index: 2;
   text-align: center;
-  max-width: 860px;
+  max-width: 1020px;
 }
 
 .home-eyebrow {
@@ -2588,23 +2577,23 @@
 }
 
 .home-title {
-  margin-top: 26px;
+  margin-top: 24px;
   text-wrap: balance;
   font-family: var(--font-display);
-  font-size: clamp(44px, 6.6vw, 86px);
+  font-size: clamp(34px, 4.6vw, 62px);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
   color: var(--ink);
+}
+
+.home-title-line {
+  display: block;
 }
 
 .home-title em {
   font-style: normal;
-  white-space: nowrap;
-  background: linear-gradient(115deg, var(--primary) 6%, var(--primary-2) 52%, var(--accent) 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .home-sub {
@@ -3116,8 +3105,8 @@
   }
 
   .brand-mark {
-    width: 21px;
-    height: 19px;
+    width: 22px;
+    height: 22px;
   }
 
   .masthead-track {
@@ -3156,7 +3145,7 @@
     display: none;
   }
 
-  .masthead-gap {
+  .masthead-actions-divider {
     display: none;
   }
 
@@ -3424,11 +3413,6 @@
     padding-top: 6px;
   }
 
-  .stage-index {
-    margin-bottom: 14px;
-    font-size: 8.5px;
-  }
-
   .stage-line-wrap {
     min-height: 84px;
   }
@@ -3509,9 +3493,9 @@
   }
 
   .home-title {
-    margin-top: 20px;
-    font-size: clamp(34px, 10.5vw, 52px);
-    line-height: 1.12;
+    margin-top: 18px;
+    font-size: clamp(28px, 8.4vw, 40px);
+    line-height: 1.2;
   }
 
   .home-sub {
@@ -3673,11 +3657,6 @@
 
   .stage-art {
     width: min(34vh, 156px);
-  }
-
-  .stage-index {
-    margin-bottom: 8px;
-    font-size: 8.5px;
   }
 
   .stage-line-wrap {

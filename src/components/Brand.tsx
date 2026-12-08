@@ -6,43 +6,40 @@ interface BrandMarkProps {
   animate?: boolean
 }
 
-const BARS = [
-  { x: 3, y: 9, height: 10 },
-  { x: 10.5, y: 3.5, height: 21 },
-  { x: 18, y: 11, height: 6 },
-]
-
 export function BrandMark({ className, animate = false }: BrandMarkProps) {
   return (
-    <svg className={cn('brand-mark', className)} viewBox="0 0 30 28" fill="none" aria-hidden="true">
-      {BARS.map((bar, index) => (
-        <motion.rect
-          key={bar.x}
-          x={bar.x}
-          y={bar.y}
-          width={3}
-          height={bar.height}
-          rx={1.5}
-          fill="currentColor"
-          style={{ transformOrigin: `${bar.x + 1.5}px 14px` }}
-          initial={animate ? { scaleY: 0.1, opacity: 0 } : false}
-          animate={{ scaleY: 1, opacity: 1 }}
-          transition={
-            animate
-              ? { delay: 0.06 * index, type: 'spring', stiffness: 320, damping: 20 }
-              : undefined
-          }
-        />
-      ))}
+    <svg className={cn('brand-mark', className)} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <motion.rect
+        x={4}
+        y={4}
+        width={56}
+        height={56}
+        rx={16}
+        fill="#1d1b2e"
+        style={{ transformOrigin: '32px 32px' }}
+        initial={animate ? { scale: 0.8, opacity: 0 } : false}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={animate ? { type: 'spring', stiffness: 300, damping: 22 } : undefined}
+      />
+      <motion.path
+        d="M16 38h32"
+        fill="none"
+        stroke="#fff6ec"
+        strokeWidth={4}
+        strokeLinecap="round"
+        initial={animate ? { pathLength: 0, opacity: 0 } : false}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={animate ? { duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] } : undefined}
+      />
       <motion.circle
-        cx={25.4}
-        cy={14}
-        r={2.7}
+        cx={48}
+        cy={38}
+        r={5}
         fill="var(--accent)"
-        style={{ transformOrigin: '25.4px 14px' }}
+        style={{ transformOrigin: '48px 38px' }}
         initial={animate ? { scale: 0, opacity: 0 } : false}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: animate ? 0.28 : 0, type: 'spring', stiffness: 380, damping: 16 }}
+        transition={animate ? { delay: 0.42, type: 'spring', stiffness: 380, damping: 16 } : undefined}
       />
     </svg>
   )

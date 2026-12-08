@@ -142,7 +142,6 @@ export default function App() {
   const lastAudioErrorRef = useRef<string | null>(null)
 
   const lyricLines = useMemo(() => getLyricLines(project.lyrics), [project.lyrics])
-  const lyricCount = lyricLines.length
   const timedLines = useMemo(() => getTimedLyricLines(project.lyrics), [project.lyrics])
   const timedCount = timedLines.length
 
@@ -167,7 +166,6 @@ export default function App() {
     if (player.isPlaying && activeLine) return activeLine
     return selectedLine ?? activeLine ?? timedLines[0] ?? firstLyricLine(project.lyrics)
   }, [player.isPlaying, activeLine, selectedLine, timedLines, project.lyrics])
-  const previewIndex = lyricIndexById(project.lyrics, previewLine?.id ?? null)
 
   const nextLine = useMemo(() => {
     if (!previewLine) return null
@@ -1075,8 +1073,6 @@ export default function App() {
         line={previewLine}
         nextLine={nextLine}
         lines={project.lyrics}
-        lineIndex={previewIndex}
-        lineCount={lyricCount}
         onPreviousLine={() => goToLine(-1)}
         onNextLine={() => goToLine(1)}
       />

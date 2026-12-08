@@ -18,8 +18,6 @@ interface PreviewStageProps {
   line: LyricLine | null
   nextLine: LyricLine | null
   lines: LyricLine[]
-  lineIndex: number
-  lineCount: number
   onPreviousLine: () => void
   onNextLine: () => void
 }
@@ -39,8 +37,6 @@ export function PreviewStage({
   line,
   nextLine,
   lines,
-  lineIndex,
-  lineCount,
   onPreviousLine,
   onNextLine,
 }: PreviewStageProps) {
@@ -136,12 +132,6 @@ export function PreviewStage({
             </motion.div>
 
             <div className="stage-lyrics">
-              <div className="stage-index">
-                <span>{lineIndex >= 0 ? String(lineIndex + 1).padStart(2, '0') : '--'}</span>
-                <span className="stage-index-rule" aria-hidden="true" />
-                <span>{String(lineCount).padStart(2, '0')}</span>
-              </div>
-
               <div className="stage-line-wrap">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
