@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel?: string
+  danger?: boolean
   onConfirm: () => void
 }
 
@@ -16,6 +17,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = '替换',
+  danger = false,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -27,7 +29,7 @@ export function ConfirmDialog({
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
             取消
           </Button>
-          <Button variant="primary" size="sm" onClick={onConfirm}>
+          <Button variant={danger ? 'danger' : 'primary'} size="sm" onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>

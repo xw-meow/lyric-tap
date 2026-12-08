@@ -43,11 +43,3 @@ export function formatOffset(ms: number): string {
   if (ms === 0) return '0 ms'
   return `${ms > 0 ? '+' : ''}${ms} ms`
 }
-
-export function formatDurationShort(seconds: number): string {
-  const safe = Math.max(0, seconds)
-  const minutes = Math.floor(safe / 60)
-  const secs = Math.round(safe % 60)
-  if (minutes === 0) return `${secs}s`
-  return `${minutes}:${String(secs).padStart(2, '0')}`
-}

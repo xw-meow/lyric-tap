@@ -1,52 +1,34 @@
-import { RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { LocateFixed, SlidersHorizontal, RotateCcw } from 'lucide-react'
 import { formatOffset } from '../lib/format'
-import { Button } from './ui/button'
+import { cn } from '../lib/utils'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Slider } from './ui/slider'
-import { Switch } from './ui/switch'
-import { Tooltip } from './ui/tooltip'
 
 interface SettingsPopoverProps {
   offsetMs: number
   onOffsetChange: (value: number) => void
-  follow: boolean
-  onFollowChange: (value: boolean) => void
-  compact?: boolean
 }
 
-export function SettingsPopover({
-  offsetMs,
-  onOffsetChange,
-  follow,
-  onFollowChange,
-  compact,
-}: SettingsPopoverProps) {
+export function SettingsPopover({ offsetMs, onOffsetChange }: SettingsPopoverProps) {
   return (
     <Popover>
-      <Tooltip content="设置">
-        <PopoverTrigger asChild>
-          <Button
-            variant="quiet"
-            size={compact ? 'icon-sm' : 'icon'}
-            aria-label="设置"
-            className="settings-trigger"
-          >
-            <SlidersHorizontal size={compact ? 15 : 16} />
-          </Button>
-        </PopoverTrigger>
-      </Tooltip>
-      <PopoverContent className="settings-popover" align="start">
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn('now-chip', offsetMs !== 0 && 'is-on')}
+          aria-label={`打点补偿 ${formatOffset(offsetMs)}`}
+          onClick={(event) => {
+            if (event.detail > 0) event.currentTarget.blur()
+          }}
+        >
+          <SlidersHorizontal size={12} />
+          <span className="now-chip-value">{formatOffset(offsetMs)}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="settings-popover" align="start" side="top">
         <div className="settings-head">
           <span className="settings-title">打点补偿</span>
-          <button
-            type="button"
-            className="settings-reset"
-            onClick={() => onOffsetChange(0)}
-            aria-label="重置补偿"
-          >
-            <RotateCcw size={11} />
-            归零
-          </button>
+          <span className="settings-value">{formatOffset(offsetMs)}</span>
         </div>
         <div className="settings-offset-row">
           <Slider
@@ -57,13 +39,44 @@ export function SettingsPopover({
             max={300}
             step={10}
           />
-          <span className="settings-offset-value">{formatOffset(offsetMs)}</span>
         </div>
-        <label className="settings-toggle">
-          <span>跟随播放</span>
-          <Switch checked={follow} onCheckedChange={onFollowChange} aria-label="跟随播放" />
-        </label>
+        <div className="settings-foot">
+          <button
+            type="button"
+            className="settings-reset"
+            onClick={() => onOffsetChange(0)}
+            aria-label="重置补偿"
+          >
+            <RotateCcw size={11} />
+            归零
+          </button>
+        </div>
       </PopoverContent>
     </Popover>
   )
 }
+
+export function FollowChip({
+  follow,
+  onChange,
+}: {
+  follow: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      className={cn('now-chip', follow && 'is-on')}
+      aria-pressed={follow}
+      aria-label="跟随播放"
+      onClick={(event) => {
+        onChange(!follow)
+        if (event.detail > 0) event.currentTarget.blur()
+      }}
+    >
+      <LocateFixed size={12} />
+      <span className="now-chip-value">跟随</span>
+    </button>
+  )
+}
+

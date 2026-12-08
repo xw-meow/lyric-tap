@@ -2,12 +2,7 @@ import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { FileText, Upload } from 'lucide-react'
 import { parseLyrics } from '../lib/lrc'
 import { Button } from './ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from './ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
 import { cn } from '../lib/utils'
 
 interface LyricsImportDialogProps {
@@ -61,7 +56,9 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
         }}
       >
         <DialogTitle>导入歌词</DialogTitle>
-        <DialogDescription>LRC 或纯文本；[段落注释] 与空行会保留。</DialogDescription>
+        <DialogDescription className="sr-only">
+          LRC、增强 LRC 与纯文本。[段落注释] 与空行会保留。
+        </DialogDescription>
 
         <div
           className={cn('import-dropzone', dragging && 'is-dragging')}
@@ -80,7 +77,7 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
             autoComplete="off"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={'[00:10.42]夜航的灯 把海面切开\n[00:15.42]风从舷窗 偷走对白\n\n也可以直接粘贴没有时间的歌词…'}
+            placeholder={'[00:10.42]夜航的灯 把海面切开\n[00:15.42]风从舷窗 偷走对白\n\n[主歌]\n纯歌词也可以'}
             spellCheck={false}
           />
           {text.length === 0 ? (
@@ -93,25 +90,27 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
 
         <div className="import-footer">
           <div className="import-summary">
-            <span>{parsed.lyricCount} 句</span>
             {parsed.lyricCount > 0 ? (
               <>
-                <span className="import-summary-dot" />
+                <span>{parsed.lyricCount} 句</span>
+                <span className="import-dot" aria-hidden="true" />
                 <span>{parsed.hadTimestamps ? `${timedCount} 句带时间` : '纯歌词'}</span>
                 {parsed.sectionCount > 0 ? (
                   <>
-                    <span className="import-summary-dot" />
+                    <span className="import-dot" aria-hidden="true" />
                     <span>{parsed.sectionCount} 段</span>
                   </>
                 ) : null}
                 {parsed.spacerCount > 0 ? (
                   <>
-                    <span className="import-summary-dot" />
+                    <span className="import-dot" aria-hidden="true" />
                     <span>{parsed.spacerCount} 空行</span>
                   </>
                 ) : null}
               </>
-            ) : null}
+            ) : (
+              <span className="import-summary-idle">等待粘贴</span>
+            )}
           </div>
           <div className="import-actions">
             <input

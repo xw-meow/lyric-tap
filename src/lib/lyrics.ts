@@ -40,7 +40,6 @@ export function normalizeLyricLine(line: LyricLine | (Partial<LyricLine> & { id:
     kind,
     text: kind === 'spacer' ? '' : text,
     time: kind === 'lyric' ? (line.time ?? null) : null,
-    confidence: kind === 'lyric' ? line.confidence : undefined,
   }
 }
 
@@ -87,8 +86,4 @@ export function lyricIndexById(lines: LyricLine[], id: string | null): number {
 
 export function firstLyricLine(lines: LyricLine[]): LyricLine | null {
   return lines.find(isLyricLine) ?? null
-}
-
-export function createSpacerLine(id: string): LyricLine {
-  return { id, kind: 'spacer', text: '', time: null }
 }

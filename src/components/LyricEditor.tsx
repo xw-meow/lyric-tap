@@ -1,27 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
-import {
-  FileText,
-  MoreHorizontal,
-  PencilLine,
-  Plus,
-  Trash2,
-  Undo2,
-  Wand2,
-} from 'lucide-react'
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react'
-import type { AppMode, LyricLine } from '../types'
+import { Eraser, FileText, MoreHorizontal, PencilLine, Play, Plus, Trash2, Undo2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import type { LyricLine } from '../types'
 import { countLyricLines, isLyricLine } from '../lib/lyrics'
 import { formatTimestamp } from '../lib/format'
 import { cn } from '../lib/utils'
 import { Button } from './ui/button'
-import { Kbd } from './ui/kbd'
 import { Tooltip } from './ui/tooltip'
 import {
   DropdownMenu,
@@ -31,9 +15,8 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 
-interface LyricEditorProps {
+interface LyricsPanelProps {
   lines: LyricLine[]
-  mode: AppMode
   selectedId: string | null
   editingId: string | null
   activeLineId: string | null
@@ -47,10 +30,10 @@ interface LyricEditorProps {
   onDelete: (id: string) => void
   onSeekToLine: (line: LyricLine) => void
   onAddLine: () => void
+  onAddSection: () => void
   onOpenImport: () => void
   onUndo: () => void
-  onClearTimes: () => void
-  onOpenAuto: () => void
+  onRequestClearTimes: () => void
 }
 
 interface LyricRowProps {
@@ -107,7 +90,7 @@ function LyricRow({
     onFinishEdit(draft)
   }
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     event.stopPropagation()
     if (event.key === 'Enter') {
       event.preventDefault()
@@ -129,16 +112,17 @@ function LyricRow({
     }
   }
 
-  const handleTimeClick = (event: MouseEvent) => {
+  const handleTimeClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     onSelect()
     onSeek()
-    if (event.detail > 0) (event.currentTarget as HTMLButtonElement).blur()
+    event.currentTarget.blur()
   }
 
   return (
     <motion.div
       id={`lyric-${line.id}`}
+      layout="position"
       className={cn(
         'lyric-row',
         selected && 'is-selected',
@@ -149,97 +133,93 @@ function LyricRow({
       role="listitem"
       aria-current={selected ? 'true' : undefined}
       tabIndex={selected ? 0 : -1}
-      initial={{ opacity: 0, y: 7 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index, 9) * 0.016, ease: [0.16, 1, 0.3, 1] }}
-      onClick={onSelect}
+      onClick={(event) => {
+        onSelect()
+        if (event.detail > 0) event.currentTarget.blur()
+      }}
       onDoubleClick={() => {
         if (!editing) onStartEdit()
       }}
       onKeyDown={handleRowKeyDown}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4, transition: { duration: 0.16 } }}
+      transition={{ duration: 0.34, delay: Math.min(index, 8) * 0.018, ease: [0.16, 1, 0.3, 1] }}
     >
-      {active ? <motion.span className="active-rail" layoutId="active-lyric-rail" /> : null}
+      {active ? <span className="row-live-rail" aria-hidden="true" /> : null}
 
-      <span className="line-number" aria-hidden="true">
+      <span className="row-index" aria-hidden="true">
         {String(index + 1).padStart(2, '0')}
       </span>
 
-      <span className="line-time-wrap">
+      <span className="row-time-wrap">
         <button
           type="button"
-          className={cn('line-time', line.time != null && 'has-time')}
+          className={cn('row-time', line.time != null && 'has-time')}
           onClick={handleTimeClick}
           aria-label={line.time != null ? `跳转到 ${formatTimestamp(line.time)}` : '未打点'}
         >
-          {formatTimestamp(line.time)}
+          {line.time != null ? <Play size={8} className="row-time-icon" aria-hidden="true" /> : null}
+          <span>{formatTimestamp(line.time)}</span>
         </button>
-        <AnimatePresence>
-          {stampKey != null ? (
-            <motion.span
-              key={stampKey}
-              className="stamp-ring"
-              initial={{ opacity: 0.8, scale: 0.45 }}
-              animate={{ opacity: 0, scale: 2.4 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              aria-hidden="true"
-            />
-          ) : null}
-        </AnimatePresence>
+        {stampKey != null ? (
+          <motion.span
+            key={stampKey}
+            className="row-stamp-ring"
+            initial={{ opacity: 0.75, scale: 0.5 }}
+            animate={{ opacity: 0, scale: 2.3 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+            aria-hidden="true"
+          />
+        ) : null}
       </span>
 
-      <span className="line-text-wrap">
+      <span className="row-text-wrap">
+        <span className={cn('row-text', !line.text.trim() && 'is-muted', editing && 'is-ghost')}>
+          {line.text.trim() || '空行'}
+        </span>
         {editing ? (
           <input
             ref={inputRef}
-            className="line-input"
+            className="row-input"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onClick={(event) => event.stopPropagation()}
             onDoubleClick={(event) => event.stopPropagation()}
             onBlur={commit}
-            onKeyDown={handleKeyDown}
+            onKeyDown={handleInputKeyDown}
             aria-label={`编辑第 ${index + 1} 句歌词`}
           />
-        ) : (
-          <span className={cn('line-text', !line.text.trim() && 'is-empty')}>
-            {line.text.trim() || '空行'}
-          </span>
-        )}
+        ) : null}
       </span>
 
-      <span className="line-actions">
-        {line.time != null ? (
-          <span className="line-duration" aria-hidden="true">
-            {line.confidence != null ? (
-              <span className="confidence-dot" style={{ opacity: 0.35 + line.confidence * 0.65 }} />
-            ) : null}
-          </span>
-        ) : null}
-        <Tooltip content="编辑这句">
+      <span className="row-actions">
+        <Tooltip content="编辑">
           <button
             type="button"
-            className="line-edit"
+            className="row-action"
             aria-label={`编辑第 ${index + 1} 句`}
             onClick={(event) => {
               event.stopPropagation()
+              event.currentTarget.blur()
               onStartEdit()
             }}
           >
             <PencilLine size={12} />
           </button>
         </Tooltip>
-        <Tooltip content="删除这句">
+        <Tooltip content="删除">
           <button
             type="button"
-            className="line-delete"
+            className="row-action row-action-delete"
             aria-label={`删除第 ${index + 1} 句`}
             onClick={(event) => {
               event.stopPropagation()
+              event.currentTarget.blur()
               onDelete()
             }}
           >
-            <Trash2 size={13} />
+            <Trash2 size={12} />
           </button>
         </Tooltip>
       </span>
@@ -287,81 +267,90 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
     onFinishEdit(draft)
   }
 
+  const handleSectionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    event.stopPropagation()
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      commit()
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      committedRef.current = true
+      onCancelEdit()
+    }
+  }
+
   const { name, description } = splitSection(line.text)
 
   return (
-    <div
+    <motion.div
       id={`lyric-${line.id}`}
-      className={cn('lyric-section', editing && 'is-editing')}
+      layout="position"
+      className={cn('section-row', editing && 'is-editing')}
       role="listitem"
       aria-label={`段落：${line.text}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.14 } }}
+      transition={{ duration: 0.3 }}
       onDoubleClick={() => {
         if (!editing) onStartEdit()
       }}
     >
-      <span className="section-rule" aria-hidden="true" />
-      {editing ? (
-        <input
-          ref={inputRef}
-          className="section-input"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onClick={(event) => event.stopPropagation()}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            event.stopPropagation()
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              commit()
-            }
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              committedRef.current = true
-              onCancelEdit()
-            }
-          }}
-          aria-label="编辑段落注释"
-        />
-      ) : (
-        <span className="section-label">
-          <span className="section-name">{name}</span>
-          {description ? <span className="section-desc">{description}</span> : null}
-        </span>
-      )}
-      <span className="section-rule" aria-hidden="true" />
-      {!editing ? (
-        <span className="section-actions">
-          <button
-            type="button"
-            className="section-action"
+      <span className="section-dot" aria-hidden="true" />
+      <span className="section-label">
+        <span className={cn('section-name', editing && 'is-ghost')}>{name || (editing ? '段落' : name)}</span>
+        {description ? <span className={cn('section-desc', editing && 'is-ghost')}>{description}</span> : null}
+        {editing ? (
+          <input
+            ref={inputRef}
+            className="section-input"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onClick={(event) => event.stopPropagation()}
+            onBlur={commit}
+            onKeyDown={handleSectionKeyDown}
             aria-label="编辑段落注释"
-            onClick={(event) => {
-              event.stopPropagation()
-              onStartEdit()
-            }}
-          >
-            <PencilLine size={12} />
-          </button>
-          <button
-            type="button"
-            className="section-action"
-            aria-label="删除段落注释"
-            onClick={(event) => {
-              event.stopPropagation()
-              onDelete()
-            }}
-          >
-            <Trash2 size={12} />
-          </button>
-        </span>
-      ) : null}
-    </div>
+          />
+        ) : null}
+      </span>
+      <span className="section-rule" aria-hidden="true" />
+      <span className="section-actions">
+        {!editing ? (
+          <>
+            <button
+              type="button"
+              className="row-action"
+              aria-label="编辑段落注释"
+              onClick={(event) => {
+                event.stopPropagation()
+                event.currentTarget.blur()
+                onStartEdit()
+              }}
+            >
+              <PencilLine size={12} />
+            </button>
+            <button
+              type="button"
+              className="row-action row-action-delete"
+              aria-label="删除段落注释"
+              onClick={(event) => {
+                event.stopPropagation()
+                event.currentTarget.blur()
+                onDelete()
+              }}
+            >
+              <Trash2 size={12} />
+            </button>
+          </>
+        ) : null}
+      </span>
+    </motion.div>
   )
 }
 
-export function LyricEditor({
+export function LyricsPanel({
   lines,
-  mode,
   selectedId,
   editingId,
   activeLineId,
@@ -375,11 +364,11 @@ export function LyricEditor({
   onDelete,
   onSeekToLine,
   onAddLine,
+  onAddSection,
   onOpenImport,
   onUndo,
-  onClearTimes,
-  onOpenAuto,
-}: LyricEditorProps) {
+  onRequestClearTimes,
+}: LyricsPanelProps) {
   const lyricCount = countLyricLines(lines)
   const rendered = useMemo(() => {
     let lyricIndex = 0
@@ -392,20 +381,17 @@ export function LyricEditor({
   }, [lines])
 
   return (
-    <section className="lyrics-panel" aria-label="歌词编辑器">
-      <div className="lyrics-toolbar">
-        <div className="toolbar-heading">
-          <span className="toolbar-title">歌词</span>
-          <span className="toolbar-count">{String(lyricCount).padStart(2, '0')}</span>
+    <section className="lyrics" aria-label="歌词编辑器">
+      <div className="lyrics-head">
+        <div className="lyrics-heading">
+          <h2 className="lyrics-label">歌词</h2>
+          <span className="lyrics-count" aria-label={`已打点 ${timedCount} / ${lyricCount}`}>
+            <b>{String(timedCount).padStart(2, '0')}</b>
+            <i>/</i>
+            {String(lyricCount).padStart(2, '0')}
+          </span>
         </div>
-        <div className="toolbar-actions">
-          {mode === 'manual' ? (
-            <Tooltip content="切到自动对齐">
-              <Button variant="ghost" size="icon-sm" aria-label="切到自动对齐" onClick={onOpenAuto}>
-                <Wand2 size={15} />
-              </Button>
-            </Tooltip>
-          ) : null}
+        <div className="lyrics-tools">
           <Tooltip content="导入歌词">
             <Button variant="ghost" size="icon-sm" aria-label="导入歌词" onClick={onOpenImport}>
               <FileText size={15} />
@@ -416,10 +402,21 @@ export function LyricEditor({
               <Plus size={16} />
             </Button>
           </Tooltip>
-          <span className="toolbar-divider" />
+          <span className="lyrics-tool-divider" aria-hidden="true" />
           <Tooltip content="撤销">
             <Button variant="ghost" size="icon-sm" aria-label="撤销" onClick={onUndo} disabled={!canUndo}>
               <Undo2 size={15} />
+            </Button>
+          </Tooltip>
+          <Tooltip content="清空全部打点">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="清空全部打点"
+              onClick={onRequestClearTimes}
+              disabled={timedCount === 0}
+            >
+              <Eraser size={15} />
             </Button>
           </Tooltip>
           <DropdownMenu>
@@ -429,11 +426,9 @@ export function LyricEditor({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onClearTimes} disabled={timedCount === 0}>
-                清空所有时间
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onAddSection}>添加段落</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={onOpenImport}>导入 LRC / 歌词…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOpenImport}>导入歌词…</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -441,10 +436,7 @@ export function LyricEditor({
 
       {lines.length === 0 ? (
         <div className="lyrics-empty">
-          <div className="empty-line-art" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+          <div className="empty-mark" aria-hidden="true">
             <span />
             <span />
             <span />
@@ -452,49 +444,60 @@ export function LyricEditor({
             <i />
           </div>
           <p className="empty-title">还没有歌词</p>
-          <p className="empty-copy">LRC、纯文本与 [段落注释] 都行</p>
-          <Button variant="secondary" size="sm" onClick={onOpenImport}>
+          <Button variant="primary" size="sm" onClick={onOpenImport}>
             <FileText size={14} />
             导入歌词
           </Button>
         </div>
       ) : (
         <div className="lyrics-list" role="list" aria-label="歌词行">
-          {rendered.map(({ line, index }) => {
-            if (line.kind === 'spacer') {
-              return <div key={line.id} className="lyric-spacer" aria-hidden="true" />
-            }
-            if (line.kind === 'section') {
+          <AnimatePresence initial={false}>
+            {rendered.map(({ line, index }) => {
+              if (line.kind === 'spacer') {
+                return (
+                  <motion.div
+                    key={line.id}
+                    layout="position"
+                    className="row-spacer"
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  />
+                )
+              }
+              if (line.kind === 'section') {
+                return (
+                  <SectionRow
+                    key={line.id}
+                    line={line}
+                    editing={line.id === editingId}
+                    onStartEdit={() => onStartEdit(line.id)}
+                    onFinishEdit={(text) => onFinishEdit(line.id, text)}
+                    onCancelEdit={onCancelEdit}
+                    onDelete={() => onDelete(line.id)}
+                  />
+                )
+              }
               return (
-                <SectionRow
+                <LyricRow
                   key={line.id}
                   line={line}
+                  index={index}
+                  selected={line.id === selectedId}
                   editing={line.id === editingId}
+                  active={line.id === activeLineId}
+                  stampKey={stampFx?.id === line.id ? stampFx.key : null}
+                  onSelect={() => onSelect(line.id)}
                   onStartEdit={() => onStartEdit(line.id)}
                   onFinishEdit={(text) => onFinishEdit(line.id, text)}
                   onCancelEdit={onCancelEdit}
                   onDelete={() => onDelete(line.id)}
+                  onSeek={() => onSeekToLine(line)}
                 />
               )
-            }
-            return (
-              <LyricRow
-                key={line.id}
-                line={line}
-                index={index}
-                selected={line.id === selectedId}
-                editing={line.id === editingId}
-                active={line.id === activeLineId}
-                stampKey={stampFx?.id === line.id ? stampFx.key : null}
-                onSelect={() => onSelect(line.id)}
-                onStartEdit={() => onStartEdit(line.id)}
-                onFinishEdit={(text) => onFinishEdit(line.id, text)}
-                onCancelEdit={onCancelEdit}
-                onDelete={() => onDelete(line.id)}
-                onSeek={() => onSeekToLine(line)}
-              />
-            )
-          })}
+            })}
+          </AnimatePresence>
           {lyricCount === 0 ? (
             <div className="lyrics-inline-empty">
               <span>还没有歌词行</span>
@@ -505,36 +508,6 @@ export function LyricEditor({
           ) : null}
         </div>
       )}
-
-      <div className="lyrics-footer">
-        <div className="footer-hints">
-          <span className="footer-mobile-hint">{mode === 'manual' ? '手动打点' : 'TinyAlign'}</span>
-          {mode === 'manual' ? (
-            <>
-              <Kbd>Space</Kbd>
-              <span>打点</span>
-              <span className="hint-separator" />
-            </>
-          ) : (
-            <>
-              <span className="footer-model-dot" />
-              <span>TinyAlign</span>
-              <span className="hint-separator" />
-            </>
-          )}
-          <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd>
-          <span>选择</span>
-          <span className="hint-separator" />
-          <Kbd>Enter</Kbd>
-          <span>编辑</span>
-        </div>
-        <div className="footer-progress">
-          <span>{String(timedCount).padStart(2, '0')}</span>
-          <span className="footer-progress-divider">/</span>
-          <span>{String(lyricCount).padStart(2, '0')}</span>
-        </div>
-      </div>
     </section>
   )
 }

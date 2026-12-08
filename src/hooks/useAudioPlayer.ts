@@ -16,7 +16,6 @@ export interface AudioPlayer {
   skip: (delta: number) => void
   setRate: (rate: number) => void
   setVolume: (volume: number) => void
-  toggleMute: () => void
   getTime: () => number
 }
 
@@ -173,14 +172,6 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
     setVolumeState(clamped)
     volumeRef.current = clamped
   }, [])
-
-  const toggleMute = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.muted = !audio.muted
-    setMuted(audio.muted)
-  }, [])
-
   const getTime = useCallback(() => audioRef.current?.currentTime ?? 0, [])
 
   return {
@@ -199,7 +190,6 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
     skip,
     setRate,
     setVolume,
-    toggleMute,
     getTime,
   }
 }

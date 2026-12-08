@@ -1,4 +1,4 @@
-import type { AppMode, Project } from '../types'
+import type { Project } from '../types'
 import { normalizeProject } from './lyrics'
 
 const DB_NAME = 'lyric-tap'
@@ -18,15 +18,11 @@ export interface StoredSession {
 export interface Preferences {
   offsetMs: number
   follow: boolean
-  autoPreserve: boolean
-  mode: AppMode
 }
 
 export const defaultPreferences: Preferences = {
   offsetMs: 0,
   follow: true,
-  autoPreserve: false,
-  mode: 'manual',
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -123,9 +119,6 @@ export function loadPreferences(): Preferences {
     return {
       offsetMs: typeof parsed.offsetMs === 'number' ? parsed.offsetMs : defaultPreferences.offsetMs,
       follow: typeof parsed.follow === 'boolean' ? parsed.follow : defaultPreferences.follow,
-      autoPreserve:
-        typeof parsed.autoPreserve === 'boolean' ? parsed.autoPreserve : defaultPreferences.autoPreserve,
-      mode: parsed.mode === 'auto' ? 'auto' : 'manual',
     }
   } catch {
     return defaultPreferences

@@ -1,30 +1,20 @@
 import { AnimatePresence } from 'motion/react'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type DragEvent,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { AppHeader } from './components/AppHeader'
+import { CelebrationBurst, type CelebrationPoint } from './components/CelebrationBurst'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { DropOverlay } from './components/DropOverlay'
 import { LyricsImportDialog } from './components/LyricsImportDialog'
-import { LyricEditor } from './components/LyricEditor'
-import { MobileStudio } from './components/MobileStudio'
-import { PreviewPanel } from './components/PreviewPanel'
+import { LyricsPanel } from './components/LyricEditor'
+import { NowColumn } from './components/NowColumn'
 import { PreviewStage } from './components/PreviewStage'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
-import { Sidebar } from './components/Sidebar'
 import { Splash } from './components/Splash'
-import { StampDock } from './components/StampDock'
-import { Transport } from './components/Transport'
+import { TransportDock } from './components/TransportDock'
 import { useToast } from './components/ui/toast'
-import { demoProject, DEMO_AUDIO_URL } from './data/demo'
+import { DEMO_AUDIO_URL, demoProject } from './data/demo'
 import { useAudioPlayer } from './hooks/useAudioPlayer'
 import { analyzeAudio, decodeAudioUrl } from './lib/audio'
-import { estimateAlignRange, alignLyrics } from './lib/autoAlign'
 import { getProjectCover } from './lib/artwork'
 import { buildLrc, parseLyrics } from './lib/lrc'
 import {
@@ -32,8 +22,8 @@ import {
   getLyricLines,
   getTimedLyricLines,
   isLyricLine,
-  stripSectionBrackets,
   lyricIndexById,
+  stripSectionBrackets,
 } from './lib/lyrics'
 import {
   loadPreferences,
@@ -43,7 +33,7 @@ import {
   saveProjectSession,
 } from './lib/storage'
 import { clamp, isEditableTarget, uid } from './lib/utils'
-import type { AlignRange, AppMode, AudioAnalysis, LyricLine, Project } from './types'
+import type { AudioAnalysis, LyricLine, Project } from './types'
 
 const AUDIO_EXTENSIONS = /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i
 const TEXT_EXTENSIONS = /\.(lrc|txt)$/i
@@ -109,24 +99,15 @@ export default function App() {
   const coverSrc = useMemo(() => getProjectCover(project), [project])
 
   const [analysis, setAnalysis] = useState<AudioAnalysis | null>(null)
-  const analysisRef = useRef<AudioAnalysis | null>(analysis)
-  analysisRef.current = analysis
   const [analysisLoading, setAnalysisLoading] = useState(true)
-  const [autoRange, setAutoRange] = useState<AlignRange>({ start: 0, end: 60 })
-  const [autoRunning, setAutoRunning] = useState(false)
-  const [autoProgress, setAutoProgress] = useState(0)
-  const [autoStage, setAutoStage] = useState('读取')
-  const [autoResult, setAutoResult] = useState<{ confidence: number; count: number } | null>(null)
-  const autoRunningRef = useRef(false)
 
-  const [mode, setMode] = useState<AppMode>(preferences.mode)
   const [offsetMs, setOffsetMs] = useState(preferences.offsetMs)
   const [follow, setFollow] = useState(preferences.follow)
-  const [preserveTimed, setPreserveTimed] = useState(preferences.autoPreserve)
 
   const [selectedId, setSelectedId] = useState<string | null>(firstLyricLine(demoProject.lyrics)?.id ?? null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [stampFx, setStampFx] = useState<{ id: string; key: number } | null>(null)
+  const [celebration, setCelebration] = useState<CelebrationPoint | null>(null)
   const [historyVersion, setHistoryVersion] = useState(0)
   const historyRef = useRef<LyricLine[][]>([])
 
@@ -134,6 +115,7 @@ export default function App() {
   const [lyricsDialogOpen, setLyricsDialogOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [replaceConfirmOpen, setReplaceConfirmOpen] = useState(false)
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false)
   const pendingReplaceRef = useRef<(() => void) | null>(null)
   const [dragging, setDragging] = useState(false)
   const dragDepthRef = useRef(0)
@@ -150,7 +132,6 @@ export default function App() {
   const lyricCount = lyricLines.length
   const timedLines = useMemo(() => getTimedLyricLines(project.lyrics), [project.lyrics])
   const timedCount = timedLines.length
-  const untimedCount = lyricCount - timedCount
 
   const selectedLine = useMemo(() => {
     if (!selectedId) return null
@@ -173,17 +154,7 @@ export default function App() {
     if (player.isPlaying && activeLine) return activeLine
     return selectedLine ?? activeLine ?? timedLines[0] ?? firstLyricLine(project.lyrics)
   }, [player.isPlaying, activeLine, selectedLine, timedLines, project.lyrics])
-
-  const previewLineIndex = lyricIndexById(project.lyrics, previewLine?.id ?? null)
-
-  const previousLine = useMemo(() => {
-    if (!previewLine) return null
-    if (previewLine.time != null) {
-      return [...timedLines].reverse().find((line) => line.time < (previewLine.time ?? 0) - 0.001) ?? null
-    }
-    const index = lyricLines.findIndex((line) => line.id === previewLine.id)
-    return lyricLines[index - 1] ?? null
-  }, [previewLine, timedLines, lyricLines])
+  const previewIndex = lyricIndexById(project.lyrics, previewLine?.id ?? null)
 
   const nextLine = useMemo(() => {
     if (!previewLine) return null
@@ -194,15 +165,8 @@ export default function App() {
     return lyricLines[index + 1] ?? null
   }, [previewLine, timedLines, lyricLines])
 
-  const averageConfidence = useMemo(() => {
-    const values = lyricLines
-      .map((line) => line.confidence)
-      .filter((value): value is number => value != null)
-    if (values.length === 0) return 0
-    return values.reduce((sum, value) => sum + value, 0) / values.length
-  }, [lyricLines])
-
   const canExport = timedCount > 0
+  const canStamp = selectedLine != null && selectedLine.text.trim().length > 0
 
   const applyLyrics = useCallback((updater: (lines: LyricLine[]) => LyricLine[], record = true) => {
     const current = projectRef.current
@@ -216,7 +180,6 @@ export default function App() {
     const nextProject = { ...current, lyrics: nextLyrics }
     projectRef.current = nextProject
     setProject(nextProject)
-    setAutoResult(null)
   }, [])
 
   const scrollToLine = useCallback((id: string) => {
@@ -249,7 +212,7 @@ export default function App() {
         setSelectedId(firstLyricLine(next.lyrics)?.id ?? null)
       }
       const elapsed = performance.now() - started
-      if (elapsed < 500) await wait(500 - elapsed)
+      if (elapsed < 520) await wait(520 - elapsed)
       if (cancelled) return
       hydratedRef.current = true
       setBooted(true)
@@ -285,15 +248,10 @@ export default function App() {
         if (cancelled) return
         setAnalysis(result)
         setAnalysisLoading(false)
-        const nextRange = estimateAlignRange(projectRef.current, result)
-        setAutoRange({
-          start: clamp(nextRange.start, 0, result.duration),
-          end: clamp(nextRange.end, 0, result.duration),
-        })
       } catch {
         if (cancelled) return
         setAnalysisLoading(false)
-        toast('音频分析失败', { description: '播放仍然可用', tone: 'error' })
+        toast('音频分析失败', { tone: 'error' })
       }
     }
     void run()
@@ -320,8 +278,8 @@ export default function App() {
   }, [project])
 
   useEffect(() => {
-    savePreferences({ offsetMs, follow, autoPreserve: preserveTimed, mode })
-  }, [offsetMs, follow, preserveTimed, mode])
+    savePreferences({ offsetMs, follow })
+  }, [offsetMs, follow])
 
   useEffect(() => {
     document.title = `${project.title} · 词拍 LyricTap`
@@ -377,30 +335,26 @@ export default function App() {
   // ------------------------------------------------------------------- editing
   const stampSelected = useCallback(() => {
     if (!player.isReady) {
-      toast('等待音频', { tone: 'error' })
+      toast('音频未就绪', { tone: 'error' })
       return
     }
     const current = projectRef.current
     const line = current.lyrics.find((item) => item.id === selectedId)
     if (!line || !isLyricLine(line)) {
-      toast('先选择一句歌词')
+      toast('先选择一句')
       return
     }
     if (!line.text.trim()) {
       toast('先写下歌词')
       return
     }
-    const duration = player.duration || analysisRef.current?.duration || 0
+    const duration = player.duration || analysis?.duration || 0
     if (duration <= 0) return
     const time = clamp(player.getTime() + offsetMs / 1000, 0, duration)
     const currentLyrics = getLyricLines(current.lyrics)
     const beforeTimed = currentLyrics.filter((item) => item.time != null).length
     applyLyrics((lines) =>
-      lines.map((item) =>
-        item.id === line.id
-          ? { ...item, time: Number(time.toFixed(3)), confidence: undefined }
-          : item,
-      ),
+      lines.map((item) => (item.id === line.id ? { ...item, time: Number(time.toFixed(3)) } : item)),
     )
     setStampFx({ id: line.id, key: Date.now() })
     if (typeof navigator.vibrate === 'function') navigator.vibrate(8)
@@ -411,9 +365,16 @@ export default function App() {
       scrollToLine(next.id)
     }
     if (beforeTimed < currentLyrics.length && beforeTimed + 1 >= currentLyrics.length) {
-      toast('全曲打点完成', { tone: 'success' })
+      const rect = document.querySelector('.dock-stamp')?.getBoundingClientRect()
+      setCelebration({
+        key: Date.now(),
+        x: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
+        y: rect ? rect.top + rect.height / 2 : window.innerHeight - 120,
+      })
+      toast('全部完成', { tone: 'success' })
+      if (typeof navigator.vibrate === 'function') navigator.vibrate([12, 40, 18])
     }
-  }, [applyLyrics, offsetMs, player, scrollToLine, selectedId, toast])
+  }, [analysis, applyLyrics, offsetMs, player, scrollToLine, selectedId, toast])
 
   const moveSelection = useCallback(
     (delta: number) => {
@@ -435,31 +396,30 @@ export default function App() {
       const current = projectRef.current
       const line = current.lyrics.find((item) => item.id === selectedId)
       if (!line || line.time == null) return
-      const duration = player.duration || analysisRef.current?.duration || 0
+      const duration = player.duration || analysis?.duration || 0
       const time = clamp(line.time + deltaMs / 1000, 0, duration || Number.MAX_SAFE_INTEGER)
       applyLyrics((lines) =>
-        lines.map((item) =>
-          item.id === line.id ? { ...item, time: Number(time.toFixed(3)), confidence: undefined } : item,
-        ),
+        lines.map((item) => (item.id === line.id ? { ...item, time: Number(time.toFixed(3)) } : item)),
       )
     },
-    [applyLyrics, player.duration, selectedId],
+    [analysis?.duration, applyLyrics, player.duration, selectedId],
   )
 
   const clearSelectedTime = useCallback(() => {
     if (!selectedId) return
-    applyLyrics((lines) =>
-      lines.map((line) =>
-        line.id === selectedId ? { ...line, time: null, confidence: undefined } : line,
-      ),
-    )
+    applyLyrics((lines) => lines.map((line) => (line.id === selectedId ? { ...line, time: null } : line)))
   }, [applyLyrics, selectedId])
 
   const clearAllTimes = useCallback(() => {
     if (timedCount === 0) return
-    applyLyrics((lines) => lines.map((line) => ({ ...line, time: null, confidence: undefined })))
+    applyLyrics((lines) => lines.map((line) => ({ ...line, time: null })))
     toast('已清空时间')
   }, [applyLyrics, timedCount, toast])
+
+  const requestClearTimes = useCallback(() => {
+    if (timedCount === 0) return
+    setClearConfirmOpen(true)
+  }, [timedCount])
 
   const finishEdit = useCallback(
     (id: string, text: string) => {
@@ -502,22 +462,60 @@ export default function App() {
     scrollToLine(line.id)
   }, [applyLyrics, scrollToLine, selectedId])
 
+  const addSection = useCallback(() => {
+    const line: LyricLine = { id: uid('section'), kind: 'section', text: '', time: null }
+    const current = projectRef.current
+    const selectedArrayIndex = current.lyrics.findIndex((item) => item.id === selectedId)
+    const insertAt = selectedArrayIndex >= 0 ? selectedArrayIndex + 1 : current.lyrics.length
+    applyLyrics((lines) => [...lines.slice(0, insertAt), line, ...lines.slice(insertAt)])
+    setSelectedId(line.id)
+    setEditingId(line.id)
+    scrollToLine(line.id)
+  }, [applyLyrics, scrollToLine, selectedId])
+
   const deleteLine = useCallback(
     (id: string) => {
       const current = projectRef.current
       const index = current.lyrics.findIndex((line) => line.id === id)
       const remaining = current.lyrics.filter((line) => line.id !== id)
       const nextLyric =
+        [...remaining.slice(0, index)].reverse().find(isLyricLine) ??
         remaining.slice(index).find(isLyricLine) ??
-        remaining.slice(0, index).reverse().find(isLyricLine) ??
         null
       applyLyrics(() => remaining)
       setSelectedId(nextLyric?.id ?? null)
       setEditingId(null)
-      toast('已删除', { description: '⌘Z / Ctrl+Z 可撤销' })
+      if (nextLyric) scrollToLine(nextLyric.id)
     },
-    [applyLyrics, toast],
+    [applyLyrics, scrollToLine],
   )
+
+  const clearTimeAndPrevious = useCallback(() => {
+    if (!selectedId) return
+    const lines = getLyricLines(projectRef.current.lyrics)
+    const index = lines.findIndex((line) => line.id === selectedId)
+    if (index < 0) return
+    const current = lines[index]
+    if (current?.time != null) {
+      applyLyrics((prev) =>
+        prev.map((line) => (line.id === selectedId ? { ...line, time: null } : line)),
+      )
+    }
+    const previous = index > 0 ? lines[index - 1] : lines[0]
+    if (previous) {
+      setSelectedId(previous.id)
+      setEditingId(null)
+      scrollToLine(previous.id)
+    }
+  }, [applyLyrics, scrollToLine, selectedId])
+
+  const renameProject = useCallback((title: string) => {
+    const current = projectRef.current
+    if (current.title === title) return
+    const next = { ...current, title }
+    projectRef.current = next
+    setProject(next)
+  }, [])
 
   const undo = useCallback(() => {
     const previous = historyRef.current.pop()
@@ -526,7 +524,6 @@ export default function App() {
     const next = { ...current, lyrics: previous }
     projectRef.current = next
     setProject(next)
-    setAutoResult(null)
     setHistoryVersion((version) => version + 1)
     setEditingId(null)
     toast('已撤销')
@@ -565,18 +562,13 @@ export default function App() {
       setAudioUrl(url)
       setAnalysis(null)
       setAnalysisLoading(true)
-      setAutoRange({ start: 0, end: 0 })
-      setAutoResult(null)
-      setAutoRunning(false)
-      autoRunningRef.current = false
       setSelectedId(null)
       setEditingId(null)
-      setMode('manual')
       historyRef.current = []
       setHistoryVersion(0)
       setSaveState('saving')
       void saveAudioBlob(file)
-      toast('音频已载入', { description: file.name, duration: 3000 })
+      toast('音频已载入', { tone: 'success' })
     },
     [toast],
   )
@@ -606,18 +598,8 @@ export default function App() {
       if (!nextSelection) return
       setSelectedId(nextSelection.id)
       setEditingId(null)
-      setMode('manual')
-      if (analysisRef.current) {
-        const range = estimateAlignRange(nextProject, analysisRef.current)
-        setAutoRange({ start: range.start, end: range.end })
-      }
       scrollToLine(nextSelection.id)
-      toast(`已载入 ${parsed.lyricCount} 句歌词`, {
-        description: parsed.hadTimestamps
-          ? `${parsed.lines.filter((line) => line.kind === 'lyric' && line.time != null).length} 句带时间`
-          : `${parsed.lyricCount} 句待打点`,
-        tone: 'success',
-      })
+      toast(`已载入 ${parsed.lyricCount} 句`, { tone: 'success' })
     },
     [applyLyrics, scrollToLine, toast],
   )
@@ -631,13 +613,8 @@ export default function App() {
     projectRef.current = next
     setProject(next)
     setAudioUrl(DEMO_AUDIO_URL)
-    setAutoRange({ start: 0, end: 60 })
-    setAutoResult(null)
-    setAutoRunning(false)
-    autoRunningRef.current = false
     setSelectedId(firstLyricLine(next.lyrics)?.id ?? null)
     setEditingId(null)
-    setMode('manual')
     historyRef.current = []
     setHistoryVersion(0)
     void saveAudioBlob(null)
@@ -646,21 +623,24 @@ export default function App() {
 
   const needsReplaceConfirm = useCallback(() => projectRef.current.source === 'file', [])
 
-  const requestReplace = useCallback((action: () => void) => {
-    if (!needsReplaceConfirm()) {
-      action()
-      return
-    }
-    pendingReplaceRef.current = action
-    setReplaceConfirmOpen(true)
-  }, [needsReplaceConfirm])
+  const requestReplace = useCallback(
+    (action: () => void) => {
+      if (!needsReplaceConfirm()) {
+        action()
+        return
+      }
+      pendingReplaceRef.current = action
+      setReplaceConfirmOpen(true)
+    },
+    [needsReplaceConfirm],
+  )
 
   const performFiles = useCallback(
     async (files: File[]) => {
       const audio = files.find(isAudioFile)
       const text = files.find(isTextFile)
       if (!audio && !text) {
-        toast('不支持的文件', { description: '拖入音频或 LRC / 文本', tone: 'error' })
+        toast('不支持的文件', { tone: 'error' })
         return
       }
       if (audio) await importAudioFile(audio)
@@ -685,65 +665,6 @@ export default function App() {
     [needsReplaceConfirm, performFiles],
   )
 
-  // --------------------------------------------------------------------- auto
-  const runAutoAlign = useCallback(async () => {
-    if (autoRunningRef.current) return
-    const currentAnalysis = analysisRef.current
-    if (!currentAnalysis) {
-      toast('音频还在分析', { tone: 'error' })
-      return
-    }
-    const current = projectRef.current
-    const currentLyrics = getLyricLines(current.lyrics)
-    if (currentLyrics.length === 0) {
-      toast('先导入歌词', { tone: 'error' })
-      return
-    }
-    if (preserveTimed && currentLyrics.every((line) => line.time != null)) {
-      toast('已全部打点')
-      return
-    }
-    const runProjectId = current.id
-    autoRunningRef.current = true
-    setAutoRunning(true)
-    setAutoProgress(0.08)
-    setAutoStage('读取')
-    try {
-      await wait(160)
-      if (projectRef.current.id !== runProjectId) return
-      setAutoProgress(0.32)
-      setAutoStage('节拍')
-      await wait(250)
-      if (projectRef.current.id !== runProjectId) return
-      setAutoProgress(0.64)
-      setAutoStage('对齐')
-      await wait(220)
-      if (projectRef.current.id !== runProjectId) return
-      setAutoProgress(0.88)
-      const result = alignLyrics(current, currentAnalysis, autoRange, preserveTimed)
-      if (result.alignedCount === 0) {
-        toast('没有需要补齐的行')
-        return
-      }
-      setAutoProgress(1)
-      setAutoStage('完成')
-      applyLyrics(() => result.lyrics)
-      setSelectedId(firstLyricLine(result.lyrics)?.id ?? null)
-      setMode('auto')
-      setAutoResult({ confidence: result.averageConfidence, count: result.alignedCount })
-      setAutoProgress(0)
-      toast('对齐完成', {
-        description: `${result.alignedCount} 句 · 置信 ${Math.round(result.averageConfidence * 100)}%`,
-        tone: 'success',
-      })
-    } catch {
-      toast('对齐失败', { description: '调整范围后再试一次', tone: 'error' })
-    } finally {
-      autoRunningRef.current = false
-      setAutoRunning(false)
-    }
-  }, [applyLyrics, autoRange, preserveTimed, toast])
-
   // -------------------------------------------------------------------- export
   const buildCurrentLrc = useCallback(() => buildLrc(projectRef.current), [])
 
@@ -755,12 +676,9 @@ export default function App() {
     }
     try {
       await copyWithFallback(result.content)
-      toast(`已复制 ${result.included} 句`, {
-        description: result.omitted > 0 ? `${result.omitted} 句未打点已跳过` : 'LRC 已就绪',
-        tone: 'success',
-      })
+      toast(`已复制 ${result.included} 句`, { tone: 'success' })
     } catch {
-      toast('复制失败', { description: '检查剪贴板权限后再试', tone: 'error' })
+      toast('复制失败', { tone: 'error' })
     }
   }, [buildCurrentLrc, toast])
 
@@ -779,10 +697,7 @@ export default function App() {
     anchor.click()
     anchor.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    toast(`已导出 ${result.included} 句`, {
-      description: result.omitted > 0 ? `${result.omitted} 句未打点已跳过` : 'LRC 文件已下载',
-      tone: 'success',
-    })
+    toast(`已导出 ${result.included} 句`, { tone: 'success' })
   }, [buildCurrentLrc, toast])
 
   // ------------------------------------------------------------------ hotkeys
@@ -790,24 +705,29 @@ export default function App() {
     stamp: stampSelected,
     move: moveSelection,
     nudge: nudgeSelected,
-    clear: clearSelectedTime,
+    clear: clearTimeAndPrevious,
     undo,
     edit: () => setEditingId(selectedId),
     toggle: () => void player.toggle(),
     skip: (delta: number) => player.skip(delta),
+    preview: () => setPreviewOpen(true),
+    shortcuts: () => setShortcutsOpen(true),
   })
   hotkeyActions.current = {
     stamp: stampSelected,
     move: moveSelection,
     nudge: nudgeSelected,
-    clear: clearSelectedTime,
+    clear: clearTimeAndPrevious,
     undo,
     edit: () => setEditingId(selectedId),
     toggle: () => void player.toggle(),
     skip: (delta: number) => player.skip(delta),
+    preview: () => setPreviewOpen(true),
+    shortcuts: () => setShortcutsOpen(true),
   }
   const modalOpenRef = useRef(false)
-  modalOpenRef.current = previewOpen || lyricsDialogOpen || shortcutsOpen || replaceConfirmOpen
+  modalOpenRef.current =
+    previewOpen || lyricsDialogOpen || shortcutsOpen || replaceConfirmOpen || clearConfirmOpen
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -815,15 +735,10 @@ export default function App() {
       const target = event.target
       const targetElement = target instanceof HTMLElement ? target : null
       const insideRow = targetElement?.closest('.lyric-row') ?? null
-      const insideTimeButton = targetElement?.closest('.line-time') ?? null
+      const insideTimeButton = targetElement?.closest('.row-time') ?? null
       if (isEditableTarget(target) && !(insideRow && insideTimeButton)) return
       if (targetElement?.closest('[role="menu"], [role="dialog"]')) return
-      if (
-        targetElement?.closest('[role="slider"]') &&
-        !targetElement.closest('.waveform')
-      ) {
-        return
-      }
+      if (targetElement?.closest('[role="slider"]') && !targetElement.closest('.waveform')) return
       const actions = hotkeyActions.current
       const key = event.key
       if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === 'z') {
@@ -873,6 +788,16 @@ export default function App() {
         actions.skip(2)
         return
       }
+      if (key.toLowerCase() === 'p') {
+        event.preventDefault()
+        actions.preview()
+        return
+      }
+      if (key === '?') {
+        event.preventDefault()
+        actions.shortcuts()
+        return
+      }
       if (key === 'Escape') {
         setEditingId(null)
       }
@@ -907,8 +832,6 @@ export default function App() {
     if (files.length > 0) void processFiles(files)
   }
 
-  const autoDisabled = !analysis || lyricCount === 0 || (preserveTimed && untimedCount === 0)
-
   return (
     <div
       className="app"
@@ -929,11 +852,13 @@ export default function App() {
           if (file) requestReplace(() => void importAudioFile(file))
         }}
       />
-      <a className="skip-link" href="#main-editor">跳到编辑器</a>
+      <a className="skip-link" href="#main-editor">
+        跳到编辑器
+      </a>
       <h1 className="sr-only">{project.title} · 词拍 LyricTap</h1>
       <div className="app-glow" aria-hidden="true" />
 
-      <div className="app-inner">
+      <div className="app-frame">
         <AppHeader
           project={project}
           saveState={saveState}
@@ -944,135 +869,78 @@ export default function App() {
           onCopy={() => void handleCopy()}
           onExport={handleExport}
           onPreview={() => setPreviewOpen(true)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onRenameTitle={renameProject}
         />
 
         <main className="app-main" id="main-editor" tabIndex={-1}>
-          <Transport
-            player={player}
-            analysis={analysis}
-            analysisLoading={analysisLoading}
-            lines={project.lyrics}
-            activeLineId={activeLineId}
-            selectedLineId={selectedId}
-            onSeek={seek}
-          />
-
-          <MobileStudio
+          <NowColumn
             project={project}
             coverSrc={coverSrc}
-            mode={mode}
-            onModeChange={setMode}
-            duration={player.duration || analysis?.duration || 0}
+            player={player}
+            analysis={analysis}
+            previewLine={previewLine}
+            previewIndex={previewIndex}
             timedCount={timedCount}
+            selectedLine={selectedLine}
+            selectedIndex={selectedIndex}
+            follow={follow}
             offsetMs={offsetMs}
             onOffsetChange={setOffsetMs}
-            follow={follow}
             onFollowChange={setFollow}
-            analysis={analysis}
-            analysisLoading={analysisLoading}
-            autoRange={autoRange}
-            onAutoRangeChange={setAutoRange}
-            preserveTimed={preserveTimed}
-            onPreserveChange={setPreserveTimed}
-            autoRunning={autoRunning}
-            autoProgress={autoProgress}
-            autoStage={autoStage}
-            autoResult={autoResult}
-            untimedCount={untimedCount}
-            onAutoRun={() => void runAutoAlign()}
-            selectedLine={selectedLine}
+            onTogglePlay={() => void player.toggle()}
+            onOpenStage={() => setPreviewOpen(true)}
+            onNudge={nudgeSelected}
+            onClearTime={clearSelectedTime}
+            onSelectLine={(id) => {
+              setSelectedId(id)
+              setEditingId(null)
+              scrollToLine(id)
+            }}
           />
 
-          <div className="workspace">
-            <Sidebar
-              project={project}
-              coverSrc={coverSrc}
-              player={player}
-              analysis={analysis}
-              analysisLoading={analysisLoading}
-              mode={mode}
-              onModeChange={setMode}
-              selectedLine={selectedLine}
-              selectedIndex={selectedIndex}
-              timedCount={timedCount}
-              follow={follow}
-              onFollowChange={setFollow}
-              onNudge={nudgeSelected}
-              onClearTime={clearSelectedTime}
-              offsetMs={offsetMs}
-              onOffsetChange={setOffsetMs}
-              autoRange={autoRange}
-              onAutoRangeChange={setAutoRange}
-              preserveTimed={preserveTimed}
-              onPreserveChange={setPreserveTimed}
-              autoRunning={autoRunning}
-              autoProgress={autoProgress}
-              autoStage={autoStage}
-              autoResult={autoResult}
-              untimedCount={untimedCount}
-              onAutoRun={() => void runAutoAlign()}
-              onOpenShortcuts={() => setShortcutsOpen(true)}
-              pulseKey={stampFx?.key ?? 0}
-            />
-
-            <LyricEditor
-              lines={project.lyrics}
-              mode={mode}
-              selectedId={selectedId}
-              editingId={editingId}
-              activeLineId={activeLineId}
-              stampFx={stampFx}
-              canUndo={historyVersion > 0}
-              timedCount={timedCount}
-              onSelect={(id) => {
-                setSelectedId(id)
-                setEditingId(null)
-              }}
-              onStartEdit={setEditingId}
-              onFinishEdit={finishEdit}
-              onCancelEdit={() => setEditingId(null)}
-              onDelete={deleteLine}
-              onSeekToLine={(line) => {
-                if (line.time != null) player.seek(line.time)
-              }}
-              onAddLine={addLine}
-              onOpenImport={() => setLyricsDialogOpen(true)}
-              onUndo={undo}
-              onClearTimes={clearAllTimes}
-              onOpenAuto={() => setMode('auto')}
-            />
-
-            <PreviewPanel
-              project={project}
-              coverSrc={coverSrc}
-              player={player}
-              line={previewLine}
-              previousLine={previousLine}
-              nextLine={nextLine}
-              timedCount={timedCount}
-              averageConfidence={averageConfidence}
-              onOpenStage={() => setPreviewOpen(true)}
-              onPreviousLine={() => goToLine(-1)}
-              onNextLine={() => goToLine(1)}
-            />
-          </div>
+          <LyricsPanel
+            lines={project.lyrics}
+            selectedId={selectedId}
+            editingId={editingId}
+            activeLineId={activeLineId}
+            stampFx={stampFx}
+            canUndo={historyVersion > 0}
+            timedCount={timedCount}
+            onSelect={(id) => {
+              setSelectedId(id)
+              setEditingId(null)
+            }}
+            onStartEdit={setEditingId}
+            onFinishEdit={finishEdit}
+            onCancelEdit={() => setEditingId(null)}
+            onDelete={deleteLine}
+            onSeekToLine={(line) => {
+              if (line.time != null) player.seek(line.time)
+            }}
+            onAddLine={addLine}
+            onAddSection={addSection}
+            onOpenImport={() => setLyricsDialogOpen(true)}
+            onUndo={undo}
+            onRequestClearTimes={requestClearTimes}
+          />
         </main>
-      </div>
 
-      {lyricCount > 0 ? (
-        <StampDock
-          mode={mode}
+        <TransportDock
+          player={player}
+          analysis={analysis}
+          analysisLoading={analysisLoading}
+          lines={project.lyrics}
+          activeLineId={activeLineId}
           selectedLine={selectedLine}
-          isPlaying={player.isPlaying}
-          canPlay={player.isReady}
-          onTogglePlay={() => void player.toggle()}
+          stampKey={stampFx?.key ?? 0}
+          canStamp={canStamp}
+          onSeek={seek}
           onStamp={stampSelected}
-          onAutoRun={() => void runAutoAlign()}
-          autoRunning={autoRunning}
-          autoDisabled={autoDisabled}
-          autoProgress={autoProgress}
+          onNudge={nudgeSelected}
+          onClearTime={clearSelectedTime}
         />
-      ) : null}
+      </div>
 
       <PreviewStage
         open={previewOpen}
@@ -1082,7 +950,8 @@ export default function App() {
         player={player}
         line={previewLine}
         nextLine={nextLine}
-        lineIndex={previewLineIndex}
+        lines={project.lyrics}
+        lineIndex={previewIndex}
         lineCount={lyricCount}
         onPreviousLine={() => goToLine(-1)}
         onNextLine={() => goToLine(1)}
@@ -1103,7 +972,7 @@ export default function App() {
           if (!open) pendingReplaceRef.current = null
         }}
         title="替换当前项目？"
-        description="当前音频、歌词和打点会被新项目替换。"
+        description="当前音频与歌词会被替换。"
         confirmLabel="替换"
         onConfirm={() => {
           const action = pendingReplaceRef.current
@@ -1113,6 +982,20 @@ export default function App() {
         }}
       />
 
+      <ConfirmDialog
+        open={clearConfirmOpen}
+        onOpenChange={setClearConfirmOpen}
+        title="清空全部打点？"
+        description="所有已记录的时间都会被清除。"
+        confirmLabel="清空"
+        danger
+        onConfirm={() => {
+          setClearConfirmOpen(false)
+          clearAllTimes()
+        }}
+      />
+
+      <CelebrationBurst burst={celebration} />
       <AnimatePresence>{!booted ? <Splash key="splash" /> : null}</AnimatePresence>
       <AnimatePresence>{dragging ? <DropOverlay key="drop" /> : null}</AnimatePresence>
     </div>

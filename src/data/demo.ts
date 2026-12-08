@@ -1,7 +1,6 @@
 import type { LyricLineKind, Project } from '../types'
 
 export const DEMO_AUDIO_URL = '/demo/night-flight.m4a'
-export const DEMO_DURATION = 60
 
 interface DemoRow {
   kind: LyricLineKind
@@ -39,6 +38,5 @@ export const demoProject: Project = {
     kind: row.kind,
     text: row.text,
     time: row.time ?? null,
-    confidence: row.kind === 'lyric' ? 0.94 : undefined,
   })),
 }

@@ -1,42 +1,67 @@
 :root {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --bg-deep: #070708;
-  --surface: #111113;
-  --surface-raised: #161618;
-  --surface-hover: #1c1c1f;
-  --surface-active: #222225;
-  --line: rgba(244, 241, 234, 0.085);
-  --line-strong: rgba(244, 241, 234, 0.15);
-  --line-faint: rgba(244, 241, 234, 0.045);
-  --text: #f2efe7;
-  --text-secondary: #a8a49b;
-  --text-tertiary: #716d65;
-  --text-faint: #4b4842;
-  --accent: #f06a45;
-  --accent-bright: #ff805a;
-  --accent-soft: rgba(240, 106, 69, 0.115);
-  --accent-line: rgba(240, 106, 69, 0.36);
-  --accent-ink: #1d0d07;
-  --danger: #e2635f;
-  --danger-soft: rgba(226, 99, 95, 0.12);
-  --focus: #ff8d6a;
 
-  --radius-xs: 6px;
+  /* ink */
+  --bg: #0a0908;
+  --bg-deep: #060505;
+  --surface: #12100e;
+  --surface-raised: #171411;
+  --surface-hover: #1d1915;
+  --surface-active: #241f1a;
+  --surface-glass: rgba(18, 16, 14, 0.82);
+
+  /* hairlines */
+  --line: rgba(243, 236, 226, 0.078);
+  --line-strong: rgba(243, 236, 226, 0.145);
+  --line-faint: rgba(243, 236, 226, 0.04);
+
+  /* text */
+  --text: #f3ede3;
+  --text-secondary: #aaa195;
+  --text-tertiary: #8b8175;
+  --text-faint: #6b645a;
+
+  /* ember — live signal */
+  --accent: #ff6a3d;
+  --accent-bright: #ff835c;
+  --accent-deep: #d9502a;
+  --accent-soft: rgba(255, 106, 61, 0.12);
+  --accent-line: rgba(255, 106, 61, 0.34);
+  --accent-ink: #1b0b05;
+
+  /* cream — commit */
+  --cream: #f0e8db;
+  --cream-strong: #fbf6ed;
+  --cream-dim: #d8cebd;
+  --cream-ink: #17110b;
+
+  --danger: #e06a5f;
+  --danger-soft: rgba(224, 106, 95, 0.12);
+  --focus: #ff9a76;
+
+  --radius-xs: 5px;
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 13px;
-  --radius-xl: 16px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
 
   --font-ui: 'Instrument Sans Variable', 'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
+  --font-display: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia,
+    serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 18px 45px rgba(0, 0, 0, 0.22);
-  --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.48), 0 2px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-dock: 0 30px 70px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.045) inset;
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 24px 70px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.2, 0.9, 0.2, 1);
-  --header-height: 64px;
-  --page-pad: 22px;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --header-height: 62px;
+  --page-pad: 28px;
+  --content-max: 1560px;
   --mono-tracking: 0.01em;
 }

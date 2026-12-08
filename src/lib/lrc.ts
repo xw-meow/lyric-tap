@@ -217,7 +217,3 @@ export function buildLrc(project: Project): LrcExport {
     omitted,
   }
 }
-
-export function projectToLrc(project: Project): string {
-  return buildLrc(project).content
-}

@@ -24,14 +24,6 @@ export function hashString(value: string) {
   return Math.abs(hash)
 }
 
-export function debounce<T extends (...args: never[]) => void>(fn: T, wait: number) {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  return (...args: Parameters<T>) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => fn(...args), wait)
-  }
-}
-
 export function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName.toLowerCase()
