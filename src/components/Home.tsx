@@ -76,7 +76,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
             aria-label={TITLE}
             initial="hidden"
             animate="show"
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035, delayChildren: 0.18 } } }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.028, delayChildren: 0.12 } } }}
           >
             <span className="home-title-shadow" aria-hidden="true">
               {TITLE}
@@ -89,10 +89,10 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
                     key={`${char}-${index}`}
                     className={`home-title-wrap ${tone}`}
                     variants={{
-                      hidden: { opacity: 0, y: 26, filter: 'blur(9px)' },
+                      hidden: { opacity: 0, y: 16, filter: 'blur(5px)' },
                       show: { opacity: 1, y: 0, filter: 'blur(0px)' },
                     }}
-                    transition={{ duration: 0.7, ease }}
+                    transition={{ duration: 0.62, ease }}
                   >
                     <span className="home-title-char" style={{ '--i': index } as CSSProperties}>
                       {char}

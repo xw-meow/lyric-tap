@@ -12,7 +12,6 @@ import { LyricsPanel } from './components/LyricEditor'
 import { NowColumn } from './components/NowColumn'
 import { PreviewStage } from './components/PreviewStage'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
-import { Splash } from './components/Splash'
 import { TransportDock } from './components/TransportDock'
 import { useToast } from './components/ui/toast'
 import {
@@ -1118,7 +1117,6 @@ export default function App() {
       />
 
       <CelebrationBurst burst={celebration} />
-      <AnimatePresence>{!booted ? <Splash key="splash" /> : null}</AnimatePresence>
       <AnimatePresence>{dragging ? <DropOverlay key="drop" /> : null}</AnimatePresence>
     </div>
   )

@@ -2247,56 +2247,6 @@
   margin-top: 22px;
 }
 
-/* ================================================================= splash */
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 980;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(600px 400px at 50% 42%, rgba(255, 255, 255, 0.6), transparent 70%);
-}
-
-.splash-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
-}
-
-.splash .brand {
-  gap: 15px;
-}
-
-.splash .brand-mark {
-  width: 42px;
-  height: 39px;
-}
-
-.splash .brand-word {
-  font-size: 30px;
-}
-
-.splash .brand-en {
-  font-size: 8px;
-}
-
-.splash-line {
-  width: 132px;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgba(29, 27, 46, 0.1);
-}
-
-.splash-line span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--primary-2), var(--accent));
-  transform-origin: left center;
-}
-
 /* =================================================================== drop */
 .drop-overlay {
   position: fixed;
