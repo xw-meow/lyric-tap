@@ -2861,12 +2861,6 @@
   color: var(--ink);
 }
 
-.home-foot-note {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
-}
 
 /* floating glass cards */
 .home-floats {

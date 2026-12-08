@@ -209,7 +209,6 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
           <Github size={14} />
           开源在 GitHub
         </a>
-        <span className="home-foot-note">本地运行 · 音频不上传</span>
       </footer>
     </div>
   )
