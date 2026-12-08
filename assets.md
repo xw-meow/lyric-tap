@@ -4,7 +4,7 @@
 
 | 文件 | 用途 | 来源 |
 | --- | --- | --- |
-| `public/brand/logo.png` | 品牌图标（UI 内使用） | Codex 生图模型生成 |
+| `public/brand/logo.png` | 品牌图标（UI 内使用，logo-e 裁切适配版） | Codex 生图模型生成 |
 | `public/brand/favicon.png` | favicon（64 / 128 圆角透明） | 同上裁切 |
 | `public/brand/apple-touch-icon.png` | iOS 主屏图标 | 同上裁切 |
 | `public/assets/covers/default-cover.svg` | 音频没有内嵌封面时的默认封面 | 原创 |
