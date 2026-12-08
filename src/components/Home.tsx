@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import type { CSSProperties } from 'react'
 import { ArrowUpRight, Github, History, LoaderCircle, Play, Upload } from 'lucide-react'
 import { DEMO_ARTIST, DEMO_COVER_URL, DEMO_TITLE, GITHUB_URL } from '../data/demo'
 import { Brand } from './Brand'
@@ -12,6 +13,9 @@ interface HomeProps {
 }
 
 const ease = [0.16, 1, 0.3, 1] as const
+
+const TITLE = '词拍，聚焦音乐与歌词'
+const TITLE_CHARS = Array.from(TITLE)
 
 export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: HomeProps) {
   return (
@@ -67,10 +71,69 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
           transition={{ duration: 0.9, ease }}
         >
           <span className="home-eyebrow">本地 · 歌词打点</span>
-          <h1 className="home-title">
-            <span className="home-title-line">词拍，</span>
-            <em className="home-title-line">聚焦在音乐与歌词的节拍上。</em>
-          </h1>
+          <motion.h1
+            className="home-title"
+            aria-label={TITLE}
+            initial="hidden"
+            animate="show"
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035, delayChildren: 0.18 } } }}
+          >
+            <span className="home-title-shadow" aria-hidden="true">
+              {TITLE}
+            </span>
+            <span className="home-title-main">
+              {TITLE_CHARS.map((char, index) => {
+                const tone = index < 2 ? 'is-ink' : char === '，' ? 'is-comma' : 'is-accent'
+                return (
+                  <motion.span
+                    key={`${char}-${index}`}
+                    className={`home-title-wrap ${tone}`}
+                    variants={{
+                      hidden: { opacity: 0, y: 26, filter: 'blur(9px)' },
+                      show: { opacity: 1, y: 0, filter: 'blur(0px)' },
+                    }}
+                    transition={{ duration: 0.7, ease }}
+                  >
+                    <span className="home-title-char" style={{ '--i': index } as CSSProperties}>
+                      {char}
+                    </span>
+                  </motion.span>
+                )
+              })}
+            </span>
+            <span className="home-title-wave" aria-hidden="true">
+              <svg viewBox="0 0 640 28" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="home-title-wave-gradient" x1="0" x2="1">
+                    <stop stopColor="var(--primary)" />
+                    <stop offset="0.58" stopColor="var(--primary-2)" />
+                    <stop offset="1" stopColor="var(--accent)" />
+                  </linearGradient>
+                </defs>
+                <motion.path
+                  d="M4 16 C 92 5, 166 24, 256 13 S 414 21, 512 10 S 598 12, 634 7"
+                  fill="none"
+                  stroke="url(#home-title-wave-gradient)"
+                  strokeWidth={3.5}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 0.9 }}
+                  transition={{ delay: 0.62, duration: 1.05, ease }}
+                />
+                <motion.circle
+                  cx={634}
+                  cy={7}
+                  r={4.5}
+                  fill="var(--accent)"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 1.45, type: 'spring', stiffness: 340, damping: 18 }}
+                  style={{ transformOrigin: '634px 7px' }}
+                />
+              </svg>
+            </span>
+          </motion.h1>
           <p className="home-sub">导入歌曲歌词，然后制作标准的LRC并导出</p>
         </motion.div>
 
