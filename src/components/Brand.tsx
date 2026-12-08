@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { cn } from '../lib/utils'
+import { assetUrl, cn } from '../lib/utils'
 
 interface BrandMarkProps {
   className?: string
@@ -10,7 +10,7 @@ export function BrandMark({ className, animate = false }: BrandMarkProps) {
   return (
     <motion.img
       className={cn('brand-mark', className)}
-      src="/brand/logo.png"
+      src={assetUrl('brand/logo.png')}
       alt=""
       aria-hidden="true"
       draggable={false}

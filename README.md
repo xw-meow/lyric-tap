@@ -175,6 +175,7 @@ public/
   demo/             示例音频与歌词
   assets/           默认封面、示例封面、噪点纹理
 screenshots/        README 产品图
+.github/workflows/  COS 自动部署工作流
 ```
 
 ## 开发
@@ -187,6 +188,32 @@ npm run preview    # 预览构建产物
 ```
 
 提交前请确保 `npm run lint` 与 `npm run build` 通过。当前项目以类型检查和手动回归为主，尚未配置自动化测试。
+
+## 部署
+
+`main` 分支每次 push 都会通过 GitHub Actions 构建并同步到腾讯云 COS，工作流见 [`.github/workflows/deploy-cos.yml`](.github/workflows/deploy-cos.yml)。
+
+在仓库的 **Settings → Secrets and variables → Actions** 中准备：
+
+| 类型 | 名称 | 说明 |
+| --- | --- | --- |
+| Secret | `COS_SECRET_ID` | 腾讯云 API 密钥 SecretId |
+| Secret | `COS_SECRET_KEY` | 腾讯云 API 密钥 SecretKey |
+| Variable | `COS_BUCKET` | 存储桶完整名称，例如 `lyric-tap-1250000000` |
+| Variable | `COS_PREFIX` | 部署目录，例如 `lyric-tap`；留空表示桶根目录 |
+| Variable | `COS_REGION` | 地域，例如 `ap-shanghai` |
+
+Secret 可以在组织级配置，仓库会继承。用于部署的密钥至少需要目标桶的列目录、上传与删除权限（例如 `cos:GetBucket`、`cos:PutObject`、`cos:DeleteObject`）。
+
+COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取，生产环境建议再绑定自定义域名或 CDN。工作流会接管 `COS_PREFIX` 目录，每次部署会删除该目录下不在本次构建中的旧文件，请不要与其他站点共用同一目录。
+
+`COS_PREFIX` 非空时，工作流会把 Vite 的 `base` 设为 `/<COS_PREFIX>/`，并同步调整页面里的静态资源路径。请使用 ASCII 路径，例如 `lyric-tap`。手动构建子路径：
+
+```bash
+VITE_BASE=/lyric-tap/ npm run build
+```
+
+工作流会先上传静态资源，再切换 `index.html`，最后清理旧文件。
 
 ## 参与贡献
 
