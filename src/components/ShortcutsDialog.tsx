@@ -1,32 +1,44 @@
+import type { MessageKey } from '../lib/i18n'
+import { useI18n } from '../lib/i18n'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
 import { Kbd } from './ui/kbd'
 
-const groups = [
+interface ShortcutRow {
+  labelKey: MessageKey
+  keys: string[]
+}
+
+interface ShortcutGroup {
+  titleKey: MessageKey
+  rows: ShortcutRow[]
+}
+
+const GROUPS: ShortcutGroup[] = [
   {
-    title: '播放',
+    titleKey: 'shortcuts.groupPlayback',
     rows: [
-      { label: '播放 / 暂停', keys: ['K'] },
-      { label: '快退 / 快进', keys: ['J', 'L'] },
-      { label: '全屏预览', keys: ['P'] },
+      { labelKey: 'shortcuts.playPause', keys: ['K'] },
+      { labelKey: 'shortcuts.skip', keys: ['J', 'L'] },
+      { labelKey: 'common.fullscreenPreview', keys: ['P'] },
     ],
   },
   {
-    title: '打点',
+    titleKey: 'shortcuts.groupTiming',
     rows: [
-      { label: '给当前句打点', keys: ['Space'] },
-      { label: '上一句 / 下一句', keys: ['↑', '↓'] },
-      { label: '微调 10ms', keys: ['[', ']'] },
-      { label: '微调 100ms', keys: ['Shift', '[', ']'] },
-      { label: '清除时间并选上一句', keys: ['⌫'] },
+      { labelKey: 'shortcuts.stamp', keys: ['Space'] },
+      { labelKey: 'shortcuts.prevNext', keys: ['↑', '↓'] },
+      { labelKey: 'shortcuts.nudge10', keys: ['[', ']'] },
+      { labelKey: 'shortcuts.nudge100', keys: ['Shift', '[', ']'] },
+      { labelKey: 'shortcuts.clearAndPrev', keys: ['⌫'] },
     ],
   },
   {
-    title: '编辑',
+    titleKey: 'shortcuts.groupEdit',
     rows: [
-      { label: '编辑当前句', keys: ['Enter'] },
-      { label: '撤销', keys: ['⌘', 'Z'] },
-      { label: '快捷键一览', keys: ['?'] },
-      { label: '关闭浮层', keys: ['Esc'] },
+      { labelKey: 'shortcuts.editCurrent', keys: ['Enter'] },
+      { labelKey: 'common.undo', keys: ['⌘', 'Z'] },
+      { labelKey: 'shortcuts.overview', keys: ['?'] },
+      { labelKey: 'shortcuts.closeOverlay', keys: ['Esc'] },
     ],
   },
 ]
@@ -38,18 +50,19 @@ export function ShortcutsDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useI18n()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="shortcuts-dialog">
-        <DialogTitle>快捷键</DialogTitle>
-        <DialogDescription className="sr-only">编辑器键盘快捷键一览</DialogDescription>
+        <DialogTitle>{t('shortcuts.title')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('shortcuts.description')}</DialogDescription>
         <div className="shortcut-groups">
-          {groups.map((group) => (
-            <section className="shortcut-group" key={group.title}>
-              <span className="shortcut-group-title">{group.title}</span>
+          {GROUPS.map((group) => (
+            <section className="shortcut-group" key={group.titleKey}>
+              <span className="shortcut-group-title">{t(group.titleKey)}</span>
               {group.rows.map((row) => (
-                <div className="shortcut-row" key={row.label}>
-                  <span className="shortcut-label">{row.label}</span>
+                <div className="shortcut-row" key={row.labelKey}>
+                  <span className="shortcut-label">{t(row.labelKey)}</span>
                   <span className="shortcut-keys">
                     {row.keys.map((key) => (
                       <Kbd key={key}>{key}</Kbd>

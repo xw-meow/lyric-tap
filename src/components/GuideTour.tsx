@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useI18n, type MessageKey } from '../lib/i18n'
 import { Button } from './ui/button'
 import { Kbd } from './ui/kbd'
 
@@ -9,46 +10,62 @@ interface TourStep {
   body: ReactNode
 }
 
-const STEPS: TourStep[] = [
-  {
-    target: '[data-tour="lyrics"]',
-    title: '选一句歌词',
-    body: (
-      <>
-        点击任意一行，或按 <Kbd>↑</Kbd>
-        <Kbd>↓</Kbd> 切换当前句。
-      </>
-    ),
-  },
-  {
-    target: '[data-tour="dock"]',
-    title: '播放并打点',
-    body: (
-      <>
-        播放时按 <Kbd>Space</Kbd> 记录时间并跳到下一句，<Kbd>K</Kbd> 播放 / 暂停。
-      </>
-    ),
-  },
-  {
-    target: '[data-tour="selection"]',
-    title: '微调毫秒',
-    body: (
-      <>
-        按 <Kbd>[</Kbd>
-        <Kbd>]</Kbd> 微调 10ms，<Kbd>Shift</Kbd> + 括号微调 100ms。
-      </>
-    ),
-  },
-  {
-    target: '[data-tour="actions"]',
-    title: '带走成果',
-    body: (
-      <>
-        按 <Kbd>P</Kbd> 全屏预览，复制或导出标准 LRC。
-      </>
-    ),
-  },
-]
+type Translate = (key: MessageKey, params?: Record<string, string | number>) => string
+
+function buildSteps(t: Translate): TourStep[] {
+  return [
+    {
+      target: '[data-tour="lyrics"]',
+      title: t('tour.step1Title'),
+      body: (
+        <>
+          {t('tour.step1Before')}
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd>
+          {t('tour.step1After')}
+        </>
+      ),
+    },
+    {
+      target: '[data-tour="dock"]',
+      title: t('tour.step2Title'),
+      body: (
+        <>
+          {t('tour.step2Before')}
+          <Kbd>Space</Kbd>
+          {t('tour.step2Between')}
+          <Kbd>K</Kbd>
+          {t('tour.step2After')}
+        </>
+      ),
+    },
+    {
+      target: '[data-tour="selection"]',
+      title: t('tour.step3Title'),
+      body: (
+        <>
+          {t('tour.step3Before')}
+          <Kbd>[</Kbd>
+          <Kbd>]</Kbd>
+          {t('tour.step3Between')}
+          <Kbd>Shift</Kbd>
+          {t('tour.step3After')}
+        </>
+      ),
+    },
+    {
+      target: '[data-tour="actions"]',
+      title: t('tour.step4Title'),
+      body: (
+        <>
+          {t('tour.step4Before')}
+          <Kbd>P</Kbd>
+          {t('tour.step4After')}
+        </>
+      ),
+    },
+  ]
+}
 
 interface GuideTourProps {
   open: boolean
@@ -75,13 +92,15 @@ function measure(target: string): Spot | null {
 }
 
 export function GuideTour({ open, onClose }: GuideTourProps) {
+  const { t } = useI18n()
+  const steps = useMemo(() => buildSteps(t), [t])
   const [index, setIndex] = useState(0)
   const [spot, setSpot] = useState<Spot | null>(null)
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const maskId = `tour-mask-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const cardRef = useRef<HTMLDivElement>(null)
-  const step = STEPS[index] ?? STEPS[0]
-  const last = index === STEPS.length - 1
+  const step = steps[index] ?? steps[0]
+  const last = index === steps.length - 1
 
   useEffect(() => {
     if (!open) return
@@ -123,7 +142,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
       } else if (event.key === 'ArrowRight' || event.key === 'Enter') {
         event.preventDefault()
         if (last) onClose()
-        else setIndex((value) => Math.min(STEPS.length - 1, value + 1))
+        else setIndex((value) => Math.min(steps.length - 1, value + 1))
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
         setIndex((value) => Math.max(0, value - 1))
@@ -132,7 +151,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
     window.addEventListener('keydown', onKeyDown, true)
     requestAnimationFrame(() => cardRef.current?.focus())
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [open, last, onClose])
+  }, [open, last, onClose, steps.length])
 
   const cardPosition = (() => {
     const width = Math.min(CARD_WIDTH, viewport.width - PAD * 2)
@@ -156,7 +175,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
   if (!open) return null
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label="使用引导">
+    <div className="tour" role="dialog" aria-modal="true" aria-label={t('tour.label')}>
       <svg className="tour-mask" aria-hidden="true">
         <defs>
           <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={viewport.width} height={viewport.height}>
@@ -202,10 +221,10 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
       >
         <div className="tour-head">
           <span className="tour-step">
-            {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
+            {String(index + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
           </span>
           <span className="tour-dots" aria-hidden="true">
-            {STEPS.map((item, dot) => (
+            {steps.map((item, dot) => (
               <i key={item.title} className={dot === index ? 'is-active' : undefined} />
             ))}
           </span>
@@ -214,7 +233,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
         <p className="tour-text">{step.body}</p>
         <div className="tour-actions">
           <Button variant="ghost" size="sm" className="tour-skip" onClick={onClose}>
-            跳过
+            {t('tour.skip')}
           </Button>
           <span className="tour-spacer" />
           <Button
@@ -223,17 +242,17 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
             onClick={() => setIndex((value) => Math.max(0, value - 1))}
             disabled={index === 0}
           >
-            上一步
+            {t('tour.prev')}
           </Button>
           <Button
             variant="primary"
             size="sm"
             onClick={() => {
               if (last) onClose()
-              else setIndex((value) => Math.min(STEPS.length - 1, value + 1))
+              else setIndex((value) => Math.min(steps.length - 1, value + 1))
             }}
           >
-            {last ? '开始使用' : '下一步'}
+            {last ? t('tour.start') : t('tour.next')}
           </Button>
         </div>
       </motion.div>
@@ -246,7 +265,7 @@ export function GuideTour({ open, onClose }: GuideTourProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            目标区域暂不可见，继续下一步
+            {t('tour.hint')}
           </motion.span>
         ) : null}
       </AnimatePresence>

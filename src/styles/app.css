@@ -2469,8 +2469,60 @@
   flex: none;
 }
 
+.home-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .home-nav .brand-word {
   font-size: 19px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 33px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 18px rgba(78, 66, 140, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  flex: none;
+}
+
+.lang-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 25px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition:
+    background 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.lang-option:hover {
+  color: var(--ink);
+}
+
+.lang-option.is-active {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(78, 66, 140, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .github-pill {
@@ -2543,6 +2595,11 @@
   letter-spacing: -0.045em;
   color: var(--ink);
   text-align: center;
+}
+
+.home-title.is-en {
+  font-size: clamp(28px, 4.6vw, 68px);
+  letter-spacing: -0.04em;
 }
 
 .home-title-main {
@@ -3190,6 +3247,10 @@
 
   .masthead-actions {
     gap: 1px;
+  }
+
+  .masthead-lang {
+    display: none;
   }
 
   .masthead-help,

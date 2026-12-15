@@ -12,6 +12,7 @@ import {
 import type { AudioAnalysis, LyricLine } from '../types'
 import type { AudioPlayer } from '../hooks/useAudioPlayer'
 import { formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { cn } from '../lib/utils'
 import { Button } from './ui/button'
 import { Kbd } from './ui/kbd'
@@ -57,6 +58,7 @@ export function TransportDock({
   onNudge,
   onClearTime,
 }: TransportDockProps) {
+  const { t } = useI18n()
   const hasTime = selectedLine?.time != null
   const volume = player.muted ? 0 : player.volume
 
@@ -64,7 +66,7 @@ export function TransportDock({
     <motion.footer
       className="dock glass"
       data-tour="dock"
-      aria-label="播放与打点"
+      aria-label={t('dock.label')}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 30, delay: 0.24 }}
@@ -74,13 +76,13 @@ export function TransportDock({
           {formatTimestamp(selectedLine?.time ?? null)}
         </span>
         <span className={cn('dock-now-text', !selectedLine?.text?.trim() && 'is-muted')}>
-          {selectedLine?.text?.trim() || (selectedLine ? '空行' : '未选择')}
+          {selectedLine?.text?.trim() || (selectedLine ? t('common.emptyLine') : t('common.notSelected'))}
         </span>
         {hasTime ? (
           <button
             type="button"
             className="dock-now-clear"
-            aria-label="清除时间"
+            aria-label={t('now.clearTime')}
             onClick={(event) => {
               onClearTime()
               if (event.detail > 0) event.currentTarget.blur()
@@ -99,7 +101,7 @@ export function TransportDock({
             void player.toggle()
             if (event.detail > 0) event.currentTarget.blur()
           }}
-          aria-label={player.isPlaying ? '暂停' : '播放'}
+          aria-label={player.isPlaying ? t('player.pause') : t('player.play')}
           disabled={!player.isReady}
           whileTap={{ scale: 0.92 }}
           transition={{ type: 'spring', stiffness: 480, damping: 26 }}
@@ -131,22 +133,22 @@ export function TransportDock({
 
         <div className="dock-tools">
           <div className="dock-skip">
-            <Tooltip content="后退 5 秒">
+            <Tooltip content={t('dock.back5')}>
               <Button
                 variant="quiet"
                 size="icon-sm"
-                aria-label="后退 5 秒"
+                aria-label={t('dock.back5')}
                 onClick={() => player.skip(-5)}
                 disabled={!player.isReady}
               >
                 <SkipBack size={14} />
               </Button>
             </Tooltip>
-            <Tooltip content="前进 5 秒">
+            <Tooltip content={t('dock.forward5')}>
               <Button
                 variant="quiet"
                 size="icon-sm"
-                aria-label="前进 5 秒"
+                aria-label={t('dock.forward5')}
                 onClick={() => player.skip(5)}
                 disabled={!player.isReady}
               >
@@ -158,9 +160,9 @@ export function TransportDock({
           <span className="dock-divider" aria-hidden="true" />
 
           <DropdownMenu>
-            <Tooltip content="播放速度">
+            <Tooltip content={t('dock.speed')}>
               <DropdownMenuTrigger asChild>
-                <Button variant="quiet" size="sm" className="rate-button" aria-label="播放速度">
+                <Button variant="quiet" size="sm" className="rate-button" aria-label={t('dock.speed')}>
                   {player.rate}×
                   <ChevronDown size={11} />
                 </Button>
@@ -181,9 +183,9 @@ export function TransportDock({
           </DropdownMenu>
 
           <Popover>
-            <Tooltip content="音量">
+            <Tooltip content={t('dock.volume')}>
               <PopoverTrigger asChild>
-                <Button variant="quiet" size="icon-sm" aria-label="音量">
+                <Button variant="quiet" size="icon-sm" aria-label={t('dock.volume')}>
                   {volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </Button>
               </PopoverTrigger>
@@ -192,7 +194,7 @@ export function TransportDock({
               <div className="volume-row">
                 <VolumeX size={13} className="volume-icon" />
                 <Slider
-                  aria-label="音量"
+                  aria-label={t('dock.volume')}
                   value={volume}
                   onValueChange={player.setVolume}
                   min={0}
@@ -205,7 +207,7 @@ export function TransportDock({
           </Popover>
 
           {analysis?.bpm ? (
-            <span className="dock-bpm" aria-label={`速度 ${analysis.bpm} BPM`}>
+            <span className="dock-bpm" aria-label={t('dock.bpmAria', { bpm: analysis.bpm })}>
               {analysis.bpm}
               <small>BPM</small>
             </span>
@@ -221,7 +223,7 @@ export function TransportDock({
               onNudge(-10)
               if (event.detail > 0) event.currentTarget.blur()
             }}
-            aria-label="提前 10 毫秒"
+            aria-label={t('now.nudgeEarlierAria', { ms: 10 })}
           >
             −10
           </button>
@@ -233,7 +235,7 @@ export function TransportDock({
               onNudge(10)
               if (event.detail > 0) event.currentTarget.blur()
             }}
-            aria-label="延后 10 毫秒"
+            aria-label={t('now.nudgeLaterAria', { ms: 10 })}
           >
             +10
           </button>
@@ -247,7 +249,7 @@ export function TransportDock({
           whileTap={{ scale: 0.965 }}
           transition={{ type: 'spring', stiffness: 560, damping: 30 }}
         >
-          <span className="dock-stamp-label">打点</span>
+          <span className="dock-stamp-label">{t('dock.stamp')}</span>
           <Kbd className="dock-stamp-key">SPACE</Kbd>
           {stampKey > 0 ? (
             <motion.span

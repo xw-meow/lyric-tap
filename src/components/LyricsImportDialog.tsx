@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { FileText, Upload } from 'lucide-react'
 import { parseLyrics } from '../lib/lrc'
+import { useI18n } from '../lib/i18n'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
 import { cn } from '../lib/utils'
@@ -12,6 +13,7 @@ interface LyricsImportDialogProps {
 }
 
 export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImportDialogProps) {
+  const { t } = useI18n()
   const [text, setText] = useState('')
   const [dragging, setDragging] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -55,10 +57,8 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
           }
         }}
       >
-        <DialogTitle>导入歌词</DialogTitle>
-        <DialogDescription className="sr-only">
-          LRC、增强 LRC 与纯文本。[段落注释] 与空行会保留。
-        </DialogDescription>
+        <DialogTitle>{t('lyrics.import')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('import.description')}</DialogDescription>
 
         <div
           className={cn('import-dropzone', dragging && 'is-dragging')}
@@ -73,17 +73,17 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
             ref={textareaRef}
             className="import-textarea"
             name="lyrics"
-            aria-label="歌词内容"
+            aria-label={t('import.contentAria')}
             autoComplete="off"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={'[00:10.42]夜航的灯 把海面切开\n[00:15.42]风从舷窗 偷走对白\n\n[主歌]\n纯歌词也可以'}
+            placeholder={t('import.placeholder')}
             spellCheck={false}
           />
           {text.length === 0 ? (
             <div className="import-drop-hint" aria-hidden="true">
               <Upload size={15} />
-              拖入 .lrc / .txt
+              {t('import.dropHint')}
             </div>
           ) : null}
         </div>
@@ -92,24 +92,28 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
           <div className="import-summary">
             {parsed.lyricCount > 0 ? (
               <>
-                <span>{parsed.lyricCount} 句</span>
+                <span>{t('import.summaryLyrics', { count: parsed.lyricCount })}</span>
                 <span className="import-dot" aria-hidden="true" />
-                <span>{parsed.hadTimestamps ? `${timedCount} 句带时间` : '纯歌词'}</span>
+                <span>
+                  {parsed.hadTimestamps
+                    ? t('import.summaryTimed', { count: timedCount })
+                    : t('import.summaryPlain')}
+                </span>
                 {parsed.sectionCount > 0 ? (
                   <>
                     <span className="import-dot" aria-hidden="true" />
-                    <span>{parsed.sectionCount} 段</span>
+                    <span>{t('import.summarySections', { count: parsed.sectionCount })}</span>
                   </>
                 ) : null}
                 {parsed.spacerCount > 0 ? (
                   <>
                     <span className="import-dot" aria-hidden="true" />
-                    <span>{parsed.spacerCount} 空行</span>
+                    <span>{t('import.summarySpacers', { count: parsed.spacerCount })}</span>
                   </>
                 ) : null}
               </>
             ) : (
-              <span className="import-summary-idle">等待粘贴</span>
+              <span className="import-summary-idle">{t('import.idle')}</span>
             )}
           </div>
           <div className="import-actions">
@@ -118,7 +122,7 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
               type="file"
               accept=".lrc,.txt,text/plain"
               className="sr-only"
-              aria-label="选择歌词文件"
+              aria-label={t('import.chooseFileAria')}
               onChange={(event) => {
                 const file = event.target.files?.[0]
                 if (file) void readFile(file)
@@ -127,13 +131,13 @@ export function LyricsImportDialog({ open, onOpenChange, onImport }: LyricsImpor
             />
             <Button variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
               <FileText size={14} />
-              选择文件
+              {t('import.chooseFile')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-              取消
+              {t('common.cancel')}
             </Button>
             <Button variant="primary" size="sm" onClick={handleImport} disabled={parsed.lyricCount === 0}>
-              导入
+              {t('common.import')}
             </Button>
           </div>
         </div>

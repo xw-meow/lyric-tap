@@ -3,6 +3,7 @@ import { Eraser, Maximize2, Pause, Play } from 'lucide-react'
 import type { LyricLine, Project } from '../types'
 import type { AudioPlayer } from '../hooks/useAudioPlayer'
 import { formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { cn } from '../lib/utils'
 import { Equalizer } from './Equalizer'
 import { FollowChip, SettingsPopover } from './SettingsPopover'
@@ -41,12 +42,13 @@ export function NowColumn({
   onNudge,
   onClearTime,
 }: NowColumnProps) {
+  const { t } = useI18n()
   const hasTime = selectedLine?.time != null
   const timeText = hasTime ? formatTimestamp(selectedLine?.time ?? null) : '--:--.--'
   const isPlaying = player.isPlaying
 
   return (
-    <section className="now-column" aria-label="曲目与当前句">
+    <section className="now-column" aria-label={t('now.sectionLabel')}>
       <motion.div
         className={cn('now-card', isPlaying && 'is-playing')}
         initial={{ opacity: 0, y: 14 }}
@@ -61,7 +63,7 @@ export function NowColumn({
             if (event.detail > 0) event.currentTarget.blur()
           }}
           disabled={!player.isReady}
-          aria-label={isPlaying ? '暂停' : '播放'}
+          aria-label={isPlaying ? t('player.pause') : t('player.play')}
         >
           <img src={coverSrc} alt="" draggable={false} />
           <span className="now-shade" aria-hidden="true" />
@@ -77,11 +79,11 @@ export function NowColumn({
           <p className="now-title">{project.title}</p>
         </div>
 
-        <Tooltip content="全屏预览">
+        <Tooltip content={t('common.fullscreenPreview')}>
           <button
             type="button"
             className="now-expand glass"
-            aria-label="全屏预览"
+            aria-label={t('common.fullscreenPreview')}
             onClick={(event) => {
               onOpenStage()
               if (event.detail > 0) event.currentTarget.blur()
@@ -112,11 +114,11 @@ export function NowColumn({
             </AnimatePresence>
           </span>
           {hasTime ? (
-            <Tooltip content="清除时间">
+            <Tooltip content={t('now.clearTime')}>
               <button
                 type="button"
                 className="selection-clear"
-                aria-label="清除时间"
+                aria-label={t('now.clearTime')}
                 onClick={(event) => {
                   onClearTime()
                   if (event.detail > 0) event.currentTarget.blur()
@@ -129,10 +131,10 @@ export function NowColumn({
         </div>
 
         <p className={cn('selection-text', !selectedLine?.text?.trim() && 'is-muted')}>
-          {selectedLine?.text?.trim() || (selectedLine ? '空行' : '选择一句歌词')}
+          {selectedLine?.text?.trim() || (selectedLine ? t('common.emptyLine') : t('now.selectLine'))}
         </p>
 
-        <div className="nudge" aria-label="微调时间">
+        <div className="nudge" aria-label={t('now.nudgeLabel')}>
           {NUDGES.map((delta) => (
             <button
               key={delta}
@@ -143,8 +145,10 @@ export function NowColumn({
                 onNudge(delta)
                 if (event.detail > 0) event.currentTarget.blur()
               }}
-              title={delta < 0 ? `提前 ${-delta}ms` : `延后 ${delta}ms`}
-              aria-label={delta < 0 ? `提前 ${-delta} 毫秒` : `延后 ${delta} 毫秒`}
+              title={t(delta < 0 ? 'now.nudgeEarlier' : 'now.nudgeLater', { ms: Math.abs(delta) })}
+              aria-label={t(delta < 0 ? 'now.nudgeEarlierAria' : 'now.nudgeLaterAria', {
+                ms: Math.abs(delta),
+              })}
             >
               {delta < 0 ? '−' : '+'}
               {Math.abs(delta)}

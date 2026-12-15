@@ -2,7 +2,10 @@ import { motion } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { ArrowUpRight, Github, History, LoaderCircle, Play, Upload } from 'lucide-react'
 import { DEMO_ARTIST, DEMO_COVER_URL, DEMO_TITLE, GITHUB_URL } from '../data/demo'
+import { useI18n } from '../lib/i18n'
+import { cn } from '../lib/utils'
 import { Brand } from './Brand'
+import { LanguageSwitch } from './LanguageSwitch'
 
 interface HomeProps {
   busy: boolean
@@ -14,18 +17,23 @@ interface HomeProps {
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-const TITLE = '词拍，聚焦音乐与歌词'
-const TITLE_CHARS = Array.from(TITLE)
-
 export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: HomeProps) {
+  const { lang, t } = useI18n()
+  const title = t('home.title')
+  const titleChars = Array.from(title)
+  const inkCount = lang === 'zh' ? 2 : 6
+
   return (
     <div className="home">
       <header className="home-nav">
         <Brand full />
-        <a className="github-pill" href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
-          <Github size={15} />
-          <span>GitHub</span>
-        </a>
+        <div className="home-nav-actions">
+          <LanguageSwitch />
+          <a className="github-pill" href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+            <Github size={15} />
+            <span>GitHub</span>
+          </a>
+        </div>
       </header>
 
       <main className="home-main">
@@ -42,7 +50,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
               <i />
               <i />
             </span>
-            <span>逐句打点</span>
+            <span>{t('home.float.lineTiming')}</span>
           </motion.div>
           <motion.div
             className="home-float float-b"
@@ -51,7 +59,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
             transition={{ delay: 0.62, duration: 0.8, ease }}
           >
             <span className="float-time">01:24.36</span>
-            <span>波形同步</span>
+            <span>{t('home.float.waveSync')}</span>
           </motion.div>
           <motion.div
             className="home-float float-c"
@@ -60,7 +68,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
             transition={{ delay: 0.74, duration: 0.8, ease }}
           >
             <span className="float-tag">LRC</span>
-            <span>导出</span>
+            <span>{t('home.float.export')}</span>
           </motion.div>
         </div>
 
@@ -70,20 +78,21 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease }}
         >
-          <span className="home-eyebrow">本地 · 歌词打点</span>
+          <span className="home-eyebrow">{t('home.eyebrow')}</span>
           <motion.h1
-            className="home-title"
-            aria-label={TITLE}
+            className={cn('home-title', lang === 'en' && 'is-en')}
+            aria-label={title}
             initial="hidden"
             animate="show"
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.028, delayChildren: 0.12 } } }}
           >
             <span className="home-title-shadow" aria-hidden="true">
-              {TITLE}
+              {title}
             </span>
             <span className="home-title-main">
-              {TITLE_CHARS.map((char, index) => {
-                const tone = index < 2 ? 'is-ink' : char === '，' ? 'is-comma' : 'is-accent'
+              {titleChars.map((char, index) => {
+                const isComma = char === '，' || char === ','
+                const tone = isComma ? 'is-comma' : index < inkCount ? 'is-ink' : 'is-accent'
                 return (
                   <motion.span
                     key={`${char}-${index}`}
@@ -95,7 +104,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
                     transition={{ duration: 0.62, ease }}
                   >
                     <span className="home-title-char" style={{ '--i': index } as CSSProperties}>
-                      {char}
+                      {char === ' ' ? '\u00A0' : char}
                     </span>
                   </motion.span>
                 )
@@ -134,7 +143,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
               </svg>
             </span>
           </motion.h1>
-          <p className="home-sub">导入歌曲歌词，然后制作标准的LRC并导出</p>
+          <p className="home-sub">{t('home.sub')}</p>
         </motion.div>
 
         <motion.div
@@ -156,7 +165,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
               <Upload size={22} strokeWidth={1.8} />
             </span>
             <span className="home-option-copy">
-              <span className="home-option-title">导入歌曲</span>
+              <span className="home-option-title">{t('home.importSong')}</span>
               <span className="home-option-text">MP3 · M4A · WAV · FLAC</span>
             </span>
             <ArrowUpRight className="home-option-arrow" size={18} />
@@ -179,7 +188,9 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
               </span>
             </span>
             <span className="home-option-copy">
-              <span className="home-option-title">{busy ? '正在加载…' : '查看示例'}</span>
+              <span className="home-option-title">
+                {busy ? t('common.loading') : t('home.viewDemo')}
+              </span>
               <span className="home-option-text">
                 {DEMO_TITLE} · {DEMO_ARTIST}
               </span>
@@ -198,7 +209,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
             transition={{ delay: 0.8, duration: 0.6 }}
           >
             <History size={14} />
-            <span>继续上次工程</span>
+            <span>{t('home.continueSession')}</span>
             <strong>{sessionTitle}</strong>
           </motion.button>
         ) : null}
@@ -207,7 +218,7 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
       <footer className="home-foot">
         <a className="home-foot-link" href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
           <Github size={14} />
-          开源在 GitHub
+          {t('home.openSource')}
         </a>
       </footer>
     </div>

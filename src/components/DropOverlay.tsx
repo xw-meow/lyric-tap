@@ -1,7 +1,9 @@
 import { motion } from 'motion/react'
 import { Upload } from 'lucide-react'
+import { useI18n } from '../lib/i18n'
 
 export function DropOverlay() {
+  const { t } = useI18n()
   return (
     <motion.div
       className="drop-overlay"
@@ -20,7 +22,7 @@ export function DropOverlay() {
         <span className="drop-icon">
           <Upload size={22} />
         </span>
-        <p className="drop-title">松手导入</p>
+        <p className="drop-title">{t('drop.title')}</p>
       </motion.div>
     </motion.div>
   )

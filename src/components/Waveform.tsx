@@ -10,6 +10,7 @@ import {
 } from 'react'
 import type { LyricLine } from '../types'
 import { formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { clamp, cn } from '../lib/utils'
 
 interface WaveformProps {
@@ -40,6 +41,7 @@ export function Waveform({
   loading,
   onSeek,
 }: WaveformProps) {
+  const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const baseRef = useRef<HTMLCanvasElement>(null)
   const overlayRef = useRef<HTMLCanvasElement>(null)
@@ -180,7 +182,7 @@ export function Waveform({
         style={style}
         role="slider"
         tabIndex={0}
-        aria-label="播放进度"
+        aria-label={t('common.playbackProgress')}
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(currentTime)}

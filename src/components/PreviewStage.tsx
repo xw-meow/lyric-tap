@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { LyricLine, Project } from '../types'
 import type { AudioPlayer } from '../hooks/useAudioPlayer'
 import { formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { cn } from '../lib/utils'
 import { Brand } from './Brand'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
@@ -40,8 +41,12 @@ export function PreviewStage({
   onPreviousLine,
   onNextLine,
 }: PreviewStageProps) {
+  const { t } = useI18n()
   const progress = player.duration > 0 ? Math.min(1, player.currentTime / player.duration) : 0
-  const chars = useMemo(() => Array.from(line?.text ?? '等待歌词'), [line?.text])
+  const chars = useMemo(
+    () => Array.from(line?.text ?? t('preview.waiting')),
+    [line?.text, t],
+  )
   const timedMarks = useMemo(
     () => lines.filter((item) => item.time != null && item.time <= player.duration),
     [lines, player.duration],
@@ -82,8 +87,8 @@ export function PreviewStage({
           if (target instanceof HTMLElement) target.focus()
         }}
       >
-        <DialogTitle className="sr-only">歌词预览</DialogTitle>
-        <DialogDescription className="sr-only">全屏查看歌词与播放进度</DialogDescription>
+        <DialogTitle className="sr-only">{t('preview.title')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('preview.description')}</DialogDescription>
 
         <div className={cn('stage', player.isPlaying && 'is-playing')}>
           <div className="stage-backdrop" style={{ backgroundImage: `url("${coverSrc}")` }} aria-hidden="true" />
@@ -106,7 +111,7 @@ export function PreviewStage({
               <button
                 type="button"
                 className="stage-close"
-                aria-label="关闭预览"
+                aria-label={t('preview.close')}
                 onClick={(event) => event.currentTarget.blur()}
               >
                 <X size={18} />
@@ -126,7 +131,12 @@ export function PreviewStage({
                 <span className="stage-vinyl-label" />
               </div>
               <div className="stage-cover">
-                <img src={coverSrc} alt={`${project.title} 封面`} width={800} height={800} />
+                <img
+                  src={coverSrc}
+                  alt={t('preview.coverAlt', { title: project.title })}
+                  width={800}
+                  height={800}
+                />
                 <span className="stage-cover-shine" aria-hidden="true" />
               </div>
             </motion.div>
@@ -175,7 +185,7 @@ export function PreviewStage({
                 step={0.01}
                 value={player.currentTime}
                 onChange={(event) => player.seek(Number(event.target.value))}
-                aria-label="播放进度"
+                aria-label={t('common.playbackProgress')}
               />
             </div>
 
@@ -193,7 +203,7 @@ export function PreviewStage({
                     onPreviousLine()
                     if (event.detail > 0) event.currentTarget.blur()
                   }}
-                  aria-label="上一句"
+                  aria-label={t('preview.previous')}
                 >
                   <SkipBack size={18} />
                 </button>
@@ -204,7 +214,7 @@ export function PreviewStage({
                     void player.toggle()
                     if (event.detail > 0) event.currentTarget.blur()
                   }}
-                  aria-label={player.isPlaying ? '暂停' : '播放'}
+                  aria-label={player.isPlaying ? t('player.pause') : t('player.play')}
                   disabled={!player.isReady}
                   whileTap={{ scale: 0.92 }}
                   transition={{ type: 'spring', stiffness: 480, damping: 26 }}
@@ -222,7 +232,7 @@ export function PreviewStage({
                     onNextLine()
                     if (event.detail > 0) event.currentTarget.blur()
                   }}
-                  aria-label="下一句"
+                  aria-label={t('preview.next')}
                 >
                   <SkipForward size={18} />
                 </button>

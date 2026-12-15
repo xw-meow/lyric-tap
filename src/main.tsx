@@ -10,15 +10,18 @@ import './styles/app.css'
 import App from './App'
 import { ToastProvider } from './components/ui/toast'
 import { TooltipProvider } from './components/ui/tooltip'
+import { I18nProvider } from './lib/i18n'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <TooltipProvider>
-      <ToastProvider>
-        <MotionConfig reducedMotion="user">
-          <App />
-        </MotionConfig>
-      </ToastProvider>
-    </TooltipProvider>
+    <I18nProvider>
+      <TooltipProvider>
+        <ToastProvider>
+          <MotionConfig reducedMotion="user">
+            <App />
+          </MotionConfig>
+        </ToastProvider>
+      </TooltipProvider>
+    </I18nProvider>
   </StrictMode>,
 )

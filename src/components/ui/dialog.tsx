@@ -1,6 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ComponentProps } from 'react'
 import { X } from 'lucide-react'
+import { useI18n } from '../../lib/i18n'
 import { cn } from '../../lib/utils'
 
 export const Dialog = DialogPrimitive.Root
@@ -13,13 +14,14 @@ export function DialogContent({
   hideClose = false,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { hideClose?: boolean }) {
+  const { t } = useI18n()
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="dialog-overlay" />
       <DialogPrimitive.Content className={cn('dialog-content', className)} {...props}>
         {children}
         {!hideClose && (
-          <DialogPrimitive.Close className="dialog-close" aria-label="关闭">
+          <DialogPrimitive.Close className="dialog-close" aria-label={t('common.close')}>
             <X size={18} strokeWidth={1.8} />
           </DialogPrimitive.Close>
         )}

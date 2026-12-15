@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog'
 
@@ -16,10 +17,11 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = '替换',
+  confirmLabel,
   danger = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const { t } = useI18n()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="confirm-dialog">
@@ -27,10 +29,10 @@ export function ConfirmDialog({
         <DialogDescription>{description}</DialogDescription>
         <div className="confirm-actions">
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            取消
+            {t('common.cancel')}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} size="sm" onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? t('confirm.replace')}
           </Button>
         </div>
       </DialogContent>

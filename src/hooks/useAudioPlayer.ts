@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+export type AudioPlayerError = 'cannotPlay' | 'clickToPlay'
+
 export interface AudioPlayer {
   currentTime: number
   duration: number
   isPlaying: boolean
   isReady: boolean
-  error: string | null
+  error: AudioPlayerError | null
   rate: number
   volume: number
   muted: boolean
@@ -26,7 +28,7 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
   const [duration, setDuration] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isReady, setIsReady] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AudioPlayerError | null>(null)
   const [rate, setRateState] = useState(1)
   const [volume, setVolumeState] = useState(0.82)
   const [muted, setMuted] = useState(false)
@@ -56,7 +58,7 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
     const onError = () => {
       setIsReady(false)
       setIsPlaying(false)
-      setError('音频无法播放')
+      setError('cannotPlay')
     }
     const loop = (timestamp: number) => {
       if (timestamp - lastPaint.current > 32) {
@@ -125,7 +127,7 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
       await audio.play()
     } catch {
       setIsPlaying(false)
-      setError('点击播放以继续')
+      setError('clickToPlay')
     }
   }, [])
 

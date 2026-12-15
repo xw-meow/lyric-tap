@@ -23,10 +23,11 @@ import {
   DEMO_TITLE,
   TOUR_STORAGE_KEY,
 } from './data/demo'
-import { useAudioPlayer } from './hooks/useAudioPlayer'
+import { useAudioPlayer, type AudioPlayerError } from './hooks/useAudioPlayer'
 import { analyzeAudio, decodeAudioUrl } from './lib/audio'
 import { extractAudioTags, splitTrackName } from './lib/audioTags'
 import { getProjectCover } from './lib/artwork'
+import { useI18n } from './lib/i18n'
 import { buildLrc, parseLyrics } from './lib/lrc'
 import {
   firstLyricLine,
@@ -91,12 +92,15 @@ function copyWithFallback(text: string): Promise<void> {
 export default function App() {
   const preferences = useMemo(() => loadPreferences(), [])
   const { toast } = useToast()
+  const { t } = useI18n()
 
   const [view, setView] = useState<View>('home')
   const viewRef = useRef(view)
   viewRef.current = view
 
-  const [project, setProject] = useState<Project>(() => createEmptyProject(uid('project')))
+  const [project, setProject] = useState<Project>(() =>
+    createEmptyProject(uid('project'), t('project.untitled')),
+  )
   const projectRef = useRef(project)
   projectRef.current = project
   const [projectActive, setProjectActive] = useState(false)
@@ -138,7 +142,7 @@ export default function App() {
 
   const audioInputRef = useRef<HTMLInputElement>(null)
   const objectUrlRef = useRef<string | null>(null)
-  const lastAudioErrorRef = useRef<string | null>(null)
+  const lastAudioErrorRef = useRef<AudioPlayerError | null>(null)
 
   const lyricLines = useMemo(() => getLyricLines(project.lyrics), [project.lyrics])
   const timedLines = useMemo(() => getTimedLyricLines(project.lyrics), [project.lyrics])
@@ -304,21 +308,23 @@ export default function App() {
       } catch {
         if (cancelled) return
         setAnalysisLoading(false)
-        toast('音频分析失败', { tone: 'error' })
+        toast(t('toast.analysisFailed'), { tone: 'error' })
       }
     }
     void run()
     return () => {
       cancelled = true
     }
-  }, [audioUrl, booted, view, toast])
+  }, [audioUrl, booted, view, t, toast])
 
   useEffect(() => {
     if (player.error && player.error !== lastAudioErrorRef.current) {
       lastAudioErrorRef.current = player.error
-      toast(player.error, { tone: 'error' })
+      toast(t(player.error === 'cannotPlay' ? 'player.cannotPlay' : 'player.clickToPlay'), {
+        tone: 'error',
+      })
     }
-  }, [player.error, toast])
+  }, [player.error, t, toast])
 
   // -------------------------------------------------------------- persistence
   useEffect(() => {
@@ -335,7 +341,8 @@ export default function App() {
   }, [offsetMs, follow])
 
   useEffect(() => {
-    document.title = view === 'studio' ? `${project.title} · 词拍 LyricTap` : '词拍 LyricTap'
+    document.title =
+      view === 'studio' ? t('app.studioTitle', { title: project.title }) : t('app.homeTitle')
     if (
       view === 'studio' &&
       projectActive &&
@@ -349,7 +356,7 @@ export default function App() {
         artwork: [{ src: coverSrc, sizes: '512x512' }],
       })
     }
-  }, [view, project, projectActive, coverSrc])
+  }, [view, project, projectActive, coverSrc, t])
 
   useEffect(() => {
     if (!projectActive) return
@@ -391,17 +398,17 @@ export default function App() {
   // ------------------------------------------------------------------- editing
   const stampSelected = useCallback(() => {
     if (!player.isReady) {
-      toast('音频未就绪', { tone: 'error' })
+      toast(t('toast.audioNotReady'), { tone: 'error' })
       return
     }
     const current = projectRef.current
     const line = current.lyrics.find((item) => item.id === selectedId)
     if (!line || !isLyricLine(line)) {
-      toast('先选择一句')
+      toast(t('toast.selectLineFirst'))
       return
     }
     if (!line.text.trim()) {
-      toast('先写下歌词')
+      toast(t('toast.writeLyricsFirst'))
       return
     }
     const duration = player.duration || analysis?.duration || 0
@@ -427,10 +434,10 @@ export default function App() {
         x: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
         y: rect ? rect.top + rect.height / 2 : window.innerHeight - 120,
       })
-      toast('全部完成', { tone: 'success' })
+      toast(t('toast.allDone'), { tone: 'success' })
       if (typeof navigator.vibrate === 'function') navigator.vibrate([12, 40, 18])
     }
-  }, [analysis?.duration, applyLyrics, offsetMs, player, scrollToLine, selectedId, toast])
+  }, [analysis?.duration, applyLyrics, offsetMs, player, scrollToLine, selectedId, t, toast])
 
   const moveSelection = useCallback(
     (delta: number) => {
@@ -488,8 +495,8 @@ export default function App() {
   const clearAllTimes = useCallback(() => {
     if (timedCount === 0) return
     applyLyrics((lines) => lines.map((line) => ({ ...line, time: null })))
-    toast('已清空时间')
-  }, [applyLyrics, timedCount, toast])
+    toast(t('toast.timesCleared'))
+  }, [applyLyrics, t, timedCount, toast])
 
   const requestClearTimes = useCallback(() => {
     if (timedCount === 0) return
@@ -574,8 +581,8 @@ export default function App() {
     setProject(next)
     setHistoryVersion((version) => version + 1)
     setEditingId(null)
-    toast('已撤销')
-  }, [toast])
+    toast(t('toast.undone'))
+  }, [t, toast])
 
   const renameProject = useCallback((title: string) => {
     const current = projectRef.current
@@ -593,7 +600,7 @@ export default function App() {
   const importAudioFile = useCallback(
     async (file: File) => {
       if (!isAudioFile(file)) {
-        toast('不支持这个音频', { tone: 'error' })
+        toast(t('toast.unsupportedAudio'), { tone: 'error' })
         return
       }
       try {
@@ -603,7 +610,7 @@ export default function App() {
         const embeddedLyrics = tags.lyrics ? parseLyrics(tags.lyrics) : null
         const next: Project = {
           id: uid('project'),
-          title: tags.title?.trim() || fallback.title || '未命名音频',
+          title: tags.title?.trim() || fallback.title || t('project.untitledAudio'),
           artist: tags.artist?.trim() || fallback.artist,
           album: tags.album?.trim() || '',
           source: 'file',
@@ -617,19 +624,19 @@ export default function App() {
         objectUrlRef.current = url
         startStudio(next, url, { tour: (embeddedLyrics?.lyricCount ?? 0) > 0 })
         void saveAudioBlob(file)
-        toast('歌曲已载入', { tone: 'success' })
+        toast(t('toast.songLoaded'), { tone: 'success' })
       } catch {
-        toast('音频读取失败', { tone: 'error' })
+        toast(t('toast.audioReadFailed'), { tone: 'error' })
       }
     },
-    [startStudio, toast],
+    [startStudio, t, toast],
   )
 
   const importLyricsText = useCallback(
     (text: string) => {
       const parsed = parseLyrics(text)
       if (parsed.lyricCount === 0) {
-        toast('没有读到歌词', { tone: 'error' })
+        toast(t('toast.noLyricsFound'), { tone: 'error' })
         return
       }
       const current = projectRef.current
@@ -653,9 +660,9 @@ export default function App() {
         scrollToLine(nextSelection.id)
       }
       maybeStartTour()
-      toast(`已载入 ${parsed.lyricCount} 句`, { tone: 'success' })
+      toast(t('toast.lyricsLoaded', { count: parsed.lyricCount }), { tone: 'success' })
     },
-    [applyLyrics, maybeStartTour, scrollToLine, toast],
+    [applyLyrics, maybeStartTour, scrollToLine, t, toast],
   )
 
   const loadDemo = useCallback(async () => {
@@ -687,11 +694,11 @@ export default function App() {
       startStudio(next, DEMO_AUDIO_URL, { tour: true })
       void saveAudioBlob(null)
     } catch {
-      toast('示例加载失败', { tone: 'error' })
+      toast(t('toast.demoFailed'), { tone: 'error' })
     } finally {
       setBusy(null)
     }
-  }, [busy, startStudio, toast])
+  }, [busy, startStudio, t, toast])
 
   const resumeSession = useCallback(() => {
     if (projectActive && audioUrl) {
@@ -703,7 +710,7 @@ export default function App() {
     let url: string
     if (next.source === 'file') {
       if (!savedSession.audioBlob) {
-        toast('音频文件已失效', { tone: 'error' })
+        toast(t('toast.audioExpired'), { tone: 'error' })
         return
       }
       const objectUrl = URL.createObjectURL(savedSession.audioBlob)
@@ -713,7 +720,7 @@ export default function App() {
       url = DEMO_AUDIO_URL
     }
     startStudio(next, url)
-  }, [audioUrl, projectActive, savedSession, startStudio, toast])
+  }, [audioUrl, projectActive, savedSession, startStudio, t, toast])
 
   const goHome = useCallback(() => {
     playerRef.current.pause()
@@ -744,11 +751,11 @@ export default function App() {
       const audio = files.find(isAudioFile)
       const text = files.find(isTextFile)
       if (!audio && !text) {
-        toast('不支持的文件', { tone: 'error' })
+        toast(t('toast.unsupportedFile'), { tone: 'error' })
         return
       }
       if (!audio && viewRef.current === 'home') {
-        toast('先导入歌曲', { tone: 'error' })
+        toast(t('toast.importSongFirst'), { tone: 'error' })
         return
       }
       if (audio) await importAudioFile(audio)
@@ -757,7 +764,7 @@ export default function App() {
         if (content.trim()) importLyricsText(content)
       }
     },
-    [importAudioFile, importLyricsText, toast],
+    [importAudioFile, importLyricsText, t, toast],
   )
 
   const processFiles = useCallback(
@@ -779,21 +786,21 @@ export default function App() {
   const handleCopy = useCallback(async () => {
     const result = buildCurrentLrc()
     if (result.included === 0) {
-      toast('还没有已打点的歌词', { tone: 'error' })
+      toast(t('toast.noTimedLyrics'), { tone: 'error' })
       return
     }
     try {
       await copyWithFallback(result.content)
-      toast(`已复制 ${result.included} 句`, { tone: 'success' })
+      toast(t('toast.copied', { count: result.included }), { tone: 'success' })
     } catch {
-      toast('复制失败', { tone: 'error' })
+      toast(t('toast.copyFailed'), { tone: 'error' })
     }
-  }, [buildCurrentLrc, toast])
+  }, [buildCurrentLrc, t, toast])
 
   const handleExport = useCallback(() => {
     const result = buildCurrentLrc()
     if (result.included === 0) {
-      toast('还没有已打点的歌词', { tone: 'error' })
+      toast(t('toast.noTimedLyrics'), { tone: 'error' })
       return
     }
     const blob = new Blob([`\uFEFF${result.content}`], { type: 'text/plain;charset=utf-8' })
@@ -805,8 +812,8 @@ export default function App() {
     anchor.click()
     anchor.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    toast(`已导出 ${result.included} 句`, { tone: 'success' })
-  }, [buildCurrentLrc, toast])
+    toast(t('toast.exported', { count: result.included }), { tone: 'success' })
+  }, [buildCurrentLrc, t, toast])
 
   // ------------------------------------------------------------------ hotkeys
   const hotkeyActions = useRef({
@@ -963,7 +970,7 @@ export default function App() {
         type="file"
         accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus"
         className="sr-only"
-        aria-label="选择音频文件"
+        aria-label={t('app.chooseAudioFile')}
         onChange={(event) => {
           const file = event.target.files?.[0]
           event.target.value = ''
@@ -998,9 +1005,9 @@ export default function App() {
           />
 
           <a className="skip-link" href="#main-editor">
-            跳到歌词
+            {t('app.skipToLyrics')}
           </a>
-          <h1 className="sr-only">{project.title} · 词拍 LyricTap</h1>
+          <h1 className="sr-only">{t('app.studioTitle', { title: project.title })}</h1>
 
           <main className="app-main" id="main-editor" tabIndex={-1}>
             <NowColumn
@@ -1092,9 +1099,9 @@ export default function App() {
           setReplaceConfirmOpen(open)
           if (!open) pendingReplaceRef.current = null
         }}
-        title="替换当前项目？"
-        description="当前音频与歌词会被替换。"
-        confirmLabel="替换"
+        title={t('confirm.replaceTitle')}
+        description={t('confirm.replaceDescription')}
+        confirmLabel={t('confirm.replace')}
         onConfirm={() => {
           const action = pendingReplaceRef.current
           pendingReplaceRef.current = null
@@ -1106,9 +1113,9 @@ export default function App() {
       <ConfirmDialog
         open={clearConfirmOpen}
         onOpenChange={setClearConfirmOpen}
-        title="清空全部打点？"
-        description="所有已记录的时间都会被清除。"
-        confirmLabel="清空"
+        title={t('confirm.clearTitle')}
+        description={t('confirm.clearDescription')}
+        confirmLabel={t('confirm.clear')}
         danger
         onConfirm={() => {
           setClearConfirmOpen(false)

@@ -10,10 +10,10 @@ export const DEMO_AUDIO_URL = assetUrl(`demo/${encodeURIComponent('岁岁与星�
 export const DEMO_LYRICS_URL = assetUrl(`demo/${encodeURIComponent('岁岁与星辰.txt')}`)
 export const DEMO_COVER_URL = assetUrl('assets/covers/suisui-xingchen.jpg')
 
-export function createEmptyProject(id: string): Project {
+export function createEmptyProject(id: string, title = '未命名'): Project {
   return {
     id,
-    title: '未命名',
+    title,
     artist: '',
     album: '',
     source: 'demo',

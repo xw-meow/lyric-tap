@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEve
 import type { LyricLine } from '../types'
 import { countLyricLines, isLyricLine } from '../lib/lyrics'
 import { formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { cn } from '../lib/utils'
 import { Button } from './ui/button'
 import { Tooltip } from './ui/tooltip'
@@ -65,6 +66,7 @@ function LyricRow({
   onDelete,
   onSeek,
 }: LyricRowProps) {
+  const { t } = useI18n()
   const [draft, setDraft] = useState(line.text)
   const inputRef = useRef<HTMLInputElement>(null)
   const committedRef = useRef(false)
@@ -157,7 +159,11 @@ function LyricRow({
           type="button"
           className={cn('row-time', line.time != null && 'has-time')}
           onClick={handleTimeClick}
-          aria-label={line.time != null ? `跳转到 ${formatTimestamp(line.time)}` : '未打点'}
+          aria-label={
+            line.time != null
+              ? t('row.jumpTo', { time: formatTimestamp(line.time) })
+              : t('row.untimed')
+          }
         >
           {line.time != null ? <Play size={8} className="row-time-icon" aria-hidden="true" /> : null}
           <span>{formatTimestamp(line.time)}</span>
@@ -176,7 +182,7 @@ function LyricRow({
 
       <span className="row-text-wrap">
         <span className={cn('row-text', !line.text.trim() && 'is-muted', editing && 'is-ghost')}>
-          {line.text.trim() || '空行'}
+          {line.text.trim() || t('common.emptyLine')}
         </span>
         {editing ? (
           <input
@@ -188,17 +194,17 @@ function LyricRow({
             onDoubleClick={(event) => event.stopPropagation()}
             onBlur={commit}
             onKeyDown={handleInputKeyDown}
-            aria-label={`编辑第 ${index + 1} 句歌词`}
+            aria-label={t('row.editLyricAria', { index: index + 1 })}
           />
         ) : null}
       </span>
 
       <span className="row-actions">
-        <Tooltip content="编辑">
+        <Tooltip content={t('row.edit')}>
           <button
             type="button"
             className="row-action"
-            aria-label={`编辑第 ${index + 1} 句`}
+            aria-label={t('row.editLineAria', { index: index + 1 })}
             onClick={(event) => {
               event.stopPropagation()
               event.currentTarget.blur()
@@ -208,11 +214,11 @@ function LyricRow({
             <PencilLine size={12} />
           </button>
         </Tooltip>
-        <Tooltip content="删除">
+        <Tooltip content={t('row.delete')}>
           <button
             type="button"
             className="row-action row-action-delete"
-            aria-label={`删除第 ${index + 1} 句`}
+            aria-label={t('row.deleteLineAria', { index: index + 1 })}
             onClick={(event) => {
               event.stopPropagation()
               event.currentTarget.blur()
@@ -242,6 +248,7 @@ function splitSection(text: string) {
 }
 
 function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, onDelete }: SectionRowProps) {
+  const { t } = useI18n()
   const [draft, setDraft] = useState(line.text)
   const inputRef = useRef<HTMLInputElement>(null)
   const committedRef = useRef(false)
@@ -288,7 +295,7 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
       layout="position"
       className={cn('section-row', editing && 'is-editing')}
       role="listitem"
-      aria-label={`段落：${line.text}`}
+      aria-label={t('section.aria', { text: line.text })}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.14 } }}
@@ -299,7 +306,9 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
     >
       <span className="section-dot" aria-hidden="true" />
       <span className="section-label">
-        <span className={cn('section-name', editing && 'is-ghost')}>{name || (editing ? '段落' : name)}</span>
+        <span className={cn('section-name', editing && 'is-ghost')}>
+          {name || (editing ? t('section.placeholder') : name)}
+        </span>
         {description ? <span className={cn('section-desc', editing && 'is-ghost')}>{description}</span> : null}
         {editing ? (
           <input
@@ -310,7 +319,7 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
             onClick={(event) => event.stopPropagation()}
             onBlur={commit}
             onKeyDown={handleSectionKeyDown}
-            aria-label="编辑段落注释"
+            aria-label={t('section.editAria')}
           />
         ) : null}
       </span>
@@ -321,7 +330,7 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
             <button
               type="button"
               className="row-action"
-              aria-label="编辑段落注释"
+              aria-label={t('section.editAria')}
               onClick={(event) => {
                 event.stopPropagation()
                 event.currentTarget.blur()
@@ -333,7 +342,7 @@ function SectionRow({ line, editing, onStartEdit, onFinishEdit, onCancelEdit, on
             <button
               type="button"
               className="row-action row-action-delete"
-              aria-label="删除段落注释"
+              aria-label={t('section.deleteAria')}
               onClick={(event) => {
                 event.stopPropagation()
                 event.currentTarget.blur()
@@ -369,6 +378,7 @@ export function LyricsPanel({
   onUndo,
   onRequestClearTimes,
 }: LyricsPanelProps) {
+  const { t } = useI18n()
   const lyricCount = countLyricLines(lines)
   const rendered = useMemo(() => {
     let lyricIndex = 0
@@ -381,38 +391,47 @@ export function LyricsPanel({
   }, [lines])
 
   return (
-    <section className="lyrics glass" data-tour="lyrics" aria-label="歌词编辑器">
+    <section className="lyrics glass" data-tour="lyrics" aria-label={t('lyrics.label')}>
       <div className="lyrics-head">
         <div className="lyrics-heading">
-          <h2 className="lyrics-label">歌词</h2>
-          <span className="lyrics-count" aria-label={`已打点 ${timedCount} / ${lyricCount}`}>
+          <h2 className="lyrics-label">{t('lyrics.title')}</h2>
+          <span
+            className="lyrics-count"
+            aria-label={t('lyrics.countAria', { timed: timedCount, total: lyricCount })}
+          >
             <b>{String(timedCount).padStart(2, '0')}</b>
             <i>/</i>
             {String(lyricCount).padStart(2, '0')}
           </span>
         </div>
         <div className="lyrics-tools">
-          <Tooltip content="导入歌词">
-            <Button variant="ghost" size="icon-sm" aria-label="导入歌词" onClick={onOpenImport}>
+          <Tooltip content={t('lyrics.import')}>
+            <Button variant="ghost" size="icon-sm" aria-label={t('lyrics.import')} onClick={onOpenImport}>
               <FileText size={15} />
             </Button>
           </Tooltip>
-          <Tooltip content="添加一句">
-            <Button variant="ghost" size="icon-sm" aria-label="添加一句" onClick={onAddLine}>
+          <Tooltip content={t('lyrics.addLine')}>
+            <Button variant="ghost" size="icon-sm" aria-label={t('lyrics.addLine')} onClick={onAddLine}>
               <Plus size={16} />
             </Button>
           </Tooltip>
           <span className="lyrics-tool-divider" aria-hidden="true" />
-          <Tooltip content="撤销">
-            <Button variant="ghost" size="icon-sm" aria-label="撤销" onClick={onUndo} disabled={!canUndo}>
-              <Undo2 size={15} />
-            </Button>
-          </Tooltip>
-          <Tooltip content="清空全部打点">
+          <Tooltip content={t('common.undo')}>
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="清空全部打点"
+              aria-label={t('common.undo')}
+              onClick={onUndo}
+              disabled={!canUndo}
+            >
+              <Undo2 size={15} />
+            </Button>
+          </Tooltip>
+          <Tooltip content={t('lyrics.clearAll')}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('lyrics.clearAll')}
               onClick={onRequestClearTimes}
               disabled={timedCount === 0}
             >
@@ -421,14 +440,14 @@ export function LyricsPanel({
           </Tooltip>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="更多操作">
+              <Button variant="ghost" size="icon-sm" aria-label={t('lyrics.more')}>
                 <MoreHorizontal size={16} />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onAddSection}>添加段落</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onAddSection}>{t('lyrics.addSection')}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={onOpenImport}>导入歌词…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOpenImport}>{t('lyrics.importEllipsis')}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -443,14 +462,14 @@ export function LyricsPanel({
             <span />
             <i />
           </div>
-          <p className="empty-title">还没有歌词</p>
+          <p className="empty-title">{t('lyrics.emptyTitle')}</p>
           <Button variant="primary" size="sm" onClick={onOpenImport}>
             <FileText size={14} />
-            导入歌词
+            {t('lyrics.import')}
           </Button>
         </div>
       ) : (
-        <div className="lyrics-list" role="list" aria-label="歌词行">
+        <div className="lyrics-list" role="list" aria-label={t('lyrics.listAria')}>
           <AnimatePresence initial={false}>
             {rendered.map(({ line, index }) => {
               if (line.kind === 'spacer') {
@@ -500,9 +519,9 @@ export function LyricsPanel({
           </AnimatePresence>
           {lyricCount === 0 ? (
             <div className="lyrics-inline-empty">
-              <span>还没有歌词行</span>
+              <span>{t('lyrics.noLines')}</span>
               <Button variant="ghost" size="sm" onClick={onOpenImport}>
-                导入
+                {t('common.import')}
               </Button>
             </div>
           ) : null}
