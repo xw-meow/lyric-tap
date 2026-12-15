@@ -5,9 +5,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      force_demo:
+        description: Upload demo media even if unchanged
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-cos
@@ -23,10 +29,14 @@ jobs:
       COS_PREFIX: ${{ vars.COS_PREFIX }}
       COS_REGION: ${{ vars.COS_REGION }}
       COS_PRUNE: ${{ vars.COS_PRUNE }}
+      COS_FORCE_MEDIA: ${{ vars.COS_FORCE_MEDIA }}
+      FORCE_DEMO: ${{ inputs.force_demo }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
@@ -81,6 +91,38 @@ jobs:
           echo "Prefix: ${PREFIX:-<root>}"
           echo "Base path: ${BASE}"
 
+      - name: Check demo media changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [ "${FORCE_DEMO:-false}" = "true" ] || [ "${COS_FORCE_MEDIA:-false}" = "true" ]; then
+            echo "Demo media upload forced."
+            echo "COS_UPLOAD_DEMO=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          LAST_SUCCESS_SHA="$(curl -fsSL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/deploy-cos.yml/runs?status=success&branch=main&per_page=1" \
+            | python3 -c 'import json, sys; runs = json.load(sys.stdin).get("workflow_runs", []); print(runs[0]["head_sha"] if runs else "")')" || LAST_SUCCESS_SHA=""
+
+          if [ -z "$LAST_SUCCESS_SHA" ]; then
+            echo "No previous successful deployment found; uploading demo media."
+            echo "COS_UPLOAD_DEMO=true" >> "$GITHUB_ENV"
+          elif ! git cat-file -e "${LAST_SUCCESS_SHA}^{commit}" 2>/dev/null; then
+            echo "Previous deployment commit ${LAST_SUCCESS_SHA} is not in local history; uploading demo media."
+            echo "COS_UPLOAD_DEMO=true" >> "$GITHUB_ENV"
+          elif git diff --quiet "$LAST_SUCCESS_SHA" HEAD -- public/demo; then
+            echo "Demo media unchanged since ${LAST_SUCCESS_SHA}."
+            echo "COS_UPLOAD_DEMO=false" >> "$GITHUB_ENV"
+          else
+            echo "Demo media changed since ${LAST_SUCCESS_SHA}."
+            echo "COS_UPLOAD_DEMO=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Build
         run: npm run build
 
@@ -130,15 +172,37 @@ jobs:
           trap 'rm -f "$CONFIG"' EXIT
 
           # cp only needs PutObject; it does not probe the bucket like sync.
-          # Upload everything except index.html first, so a new index never
-          # points at assets that have not reached COS yet.
-          coscli cp dist/ "${DEPLOY_TARGET}/" \
+          # Upload small assets first, so a new index never points at assets
+          # that have not reached COS yet.
+          SITE_DIR="$RUNNER_TEMP/site"
+          mkdir -p "$SITE_DIR"
+          rsync -a --exclude 'index.html' --exclude 'demo/' dist/ "$SITE_DIR/"
+          coscli cp "$SITE_DIR/" "${DEPLOY_TARGET}/" \
             --recursive \
-            --exclude "index.html" \
             --skip-dir \
             --routines 8 \
             --config-path "$CONFIG" \
             --meta "Cache-Control:public,max-age=3600"
+
+          # Demo media is much larger and slow to upload from CI. Only upload
+          # it when it changed since the last successful deployment, unless
+          # explicitly forced. Upload in 1 MB parts so one stalled connection
+          # does not block the whole file.
+          if [ "${COS_UPLOAD_DEMO:-false}" = "true" ]; then
+            echo "Uploading demo media..."
+            coscli cp dist/demo/ "${DEPLOY_TARGET}/demo/" \
+              --recursive \
+              --skip-dir \
+              --routines 4 \
+              --part-size 1 \
+              --thread-num 4 \
+              --err-retry-num 10 \
+              --err-retry-interval 3 \
+              --config-path "$CONFIG" \
+              --meta "Cache-Control:public,max-age=3600"
+          else
+            echo "Skipping demo media; unchanged since last successful deployment."
+          fi
 
           # Switch the entry point last.
           coscli cp dist/index.html "${DEPLOY_TARGET}/index.html" \
@@ -166,5 +230,6 @@ jobs:
             echo "- Prefix: \`/${COS_PREFIX}\`"
             echo "- Base path: \`${VITE_BASE}\`"
             echo "- Prune: \`${COS_PRUNE:-false}\`"
+            echo "- Demo media uploaded: \`${COS_UPLOAD_DEMO:-false}\`"
             echo "- Commit: \`${GITHUB_SHA}\`"
           } >> "$GITHUB_STEP_SUMMARY"

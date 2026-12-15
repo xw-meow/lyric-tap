@@ -210,8 +210,11 @@ npm run preview    # 预览构建产物
 | Variable | `COS_PREFIX` | 部署目录，例如 `lyric-tap`；留空表示桶根目录 |
 | Variable | `COS_REGION` | 地域，例如 `ap-shanghai` |
 | Variable | `COS_PRUNE` | 可选。设为 `true` 时清理旧文件 |
+| Variable | `COS_FORCE_MEDIA` | 可选。设为 `true` 时强制重新上传 `public/demo` 中的示例媒体 |
 
 Secret 可以在组织级配置，仓库会继承。用于部署的密钥至少需要目标桶的上传权限（例如 `cos:PutObject`）；开启 `COS_PRUNE` 后还需要列目录与删除权限（例如 `cos:GetBucket`、`cos:DeleteObject`）。
+
+`public/demo` 中的示例音视频体积较大，工作流会根据最后一次成功部署的提交，只在上传内容发生变化时上传示例媒体（也可以用 `COS_FORCE_MEDIA=true` 或手动运行工作流时勾选 `force_demo` 强制上传）。其余小体积静态资源与 `index.html` 每次都会正常更新。
 
 COS 侧需要开启静态网站，并把索引文档设为 `index.html`；对象需允许公开读取。不要用 COS 默认对象域名打开 HTML，浏览器会把它当成下载；请使用静态网站域名（`<bucket>.cos-website.<region>.myqcloud.com`）或绑定自定义域名 / CDN。当前官方站点：<https://we.miework.cn/lyric-tap/index.html>。
 
