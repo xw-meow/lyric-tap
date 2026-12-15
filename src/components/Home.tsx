@@ -9,6 +9,7 @@ import { LanguageSwitch } from './LanguageSwitch'
 
 interface HomeProps {
   busy: boolean
+  demoProgress: number
   sessionTitle: string | null
   onImport: () => void
   onLoadDemo: () => void
@@ -17,11 +18,12 @@ interface HomeProps {
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: HomeProps) {
+export function Home({ busy, demoProgress, sessionTitle, onImport, onLoadDemo, onContinue }: HomeProps) {
   const { lang, t } = useI18n()
   const title = t('home.title')
   const titleChars = Array.from(title)
   const inkCount = lang === 'zh' ? 2 : 6
+  const progress = Math.min(100, Math.max(0, Math.round(demoProgress)))
 
   return (
     <div className="home">
@@ -173,9 +175,10 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
 
           <motion.button
             type="button"
-            className="home-option is-demo"
+            className={cn('home-option is-demo', busy && 'is-loading')}
             onClick={onLoadDemo}
             disabled={busy}
+            aria-busy={busy}
             variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }}
             transition={{ duration: 0.7, ease }}
             whileHover={busy ? undefined : { y: -4 }}
@@ -189,13 +192,34 @@ export function Home({ busy, sessionTitle, onImport, onLoadDemo, onContinue }: H
             </span>
             <span className="home-option-copy">
               <span className="home-option-title">
-                {busy ? t('common.loading') : t('home.viewDemo')}
+                {busy ? t('home.loadingDemo') : t('home.viewDemo')}
               </span>
               <span className="home-option-text">
                 {DEMO_TITLE} · {DEMO_ARTIST}
               </span>
+              {busy ? (
+                <span className="home-option-progress-row">
+                  <span
+                    className="home-option-progress"
+                    role="progressbar"
+                    aria-label={t('home.loadingDemo')}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={progress}
+                  >
+                    <span
+                      className="home-option-progress-fill"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </span>
+                  <span className="home-option-progress-value">{progress}%</span>
+                </span>
+              ) : null}
             </span>
-            <ArrowUpRight className="home-option-arrow" size={18} />
+            <ArrowUpRight
+              className={cn('home-option-arrow', busy && 'is-hidden')}
+              size={18}
+            />
           </motion.button>
         </motion.div>
 

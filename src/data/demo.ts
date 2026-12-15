@@ -6,7 +6,7 @@ export const TOUR_STORAGE_KEY = 'lyric-tap:tour-v1'
 
 export const DEMO_TITLE = '岁岁与星辰'
 export const DEMO_ARTIST = 'Ant Antilmid'
-export const DEMO_AUDIO_URL = assetUrl(`demo/${encodeURIComponent('岁岁与星辰.mp3')}`)
+export const DEMO_AUDIO_URL = assetUrl(`demo/${encodeURIComponent('岁岁与星辰.m4a')}`)
 export const DEMO_LYRICS_URL = assetUrl(`demo/${encodeURIComponent('岁岁与星辰.txt')}`)
 export const DEMO_COVER_URL = assetUrl('assets/covers/suisui-xingchen.jpg')
 

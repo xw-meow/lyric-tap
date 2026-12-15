@@ -91,6 +91,7 @@ const zh = {
   'home.sub': '导入歌曲歌词，然后制作标准的LRC并导出',
   'home.importSong': '导入歌曲',
   'home.viewDemo': '查看示例',
+  'home.loadingDemo': '正在加载示例…',
   'home.continueSession': '继续上次工程',
   'home.openSource': '开源在 GitHub',
 
@@ -292,6 +293,7 @@ const en: Record<MessageKey, MessageValue> = {
   'home.sub': 'Import a song and its lyrics, then build and export standard LRC.',
   'home.importSong': 'Import song',
   'home.viewDemo': 'View sample',
+  'home.loadingDemo': 'Loading sample…',
   'home.continueSession': 'Continue last session',
   'home.openSource': 'Open source on GitHub',
 

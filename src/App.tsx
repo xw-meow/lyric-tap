@@ -57,6 +57,37 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+async function readResponseWithProgress(
+  response: Response,
+  onProgress: (fraction: number) => void,
+): Promise<ArrayBuffer> {
+  const total = Number(response.headers.get('content-length') ?? 0)
+  if (!response.body) {
+    const buffer = await response.arrayBuffer()
+    onProgress(1)
+    return buffer
+  }
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let received = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    if (!value) continue
+    chunks.push(value)
+    received += value.length
+    if (total > 0) onProgress(Math.min(1, received / total))
+  }
+  const bytes = new Uint8Array(received)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.length
+  }
+  if (total <= 0) onProgress(1)
+  return bytes.buffer
+}
+
 function isAudioFile(file: File) {
   return file.type.startsWith('audio/') || AUDIO_EXTENSIONS.test(file.name)
 }
@@ -139,6 +170,7 @@ export default function App() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('saved')
   const [savedSession, setSavedSession] = useState<StoredSession | null>(null)
   const [busy, setBusy] = useState<'demo' | null>(null)
+  const [demoProgress, setDemoProgress] = useState(0)
 
   const audioInputRef = useRef<HTMLInputElement>(null)
   const objectUrlRef = useRef<string | null>(null)
@@ -668,15 +700,25 @@ export default function App() {
   const loadDemo = useCallback(async () => {
     if (busy) return
     setBusy('demo')
+    setDemoProgress(6)
     try {
       const [lyricsResponse, audioResponse] = await Promise.all([
         fetch(DEMO_LYRICS_URL),
         fetch(DEMO_AUDIO_URL),
       ])
       if (!lyricsResponse.ok || !audioResponse.ok) throw new Error('demo')
-      const [lyricsText, buffer] = await Promise.all([lyricsResponse.text(), audioResponse.arrayBuffer()])
+      const [lyricsText, buffer] = await Promise.all([
+        lyricsResponse.text(),
+        readResponseWithProgress(audioResponse, (fraction) => {
+          setDemoProgress(Math.round(10 + fraction * 78))
+        }),
+      ])
+      setDemoProgress(90)
       const parsed = parseLyrics(lyricsText)
+      await wait(0)
+      setDemoProgress(94)
       const tags = await extractAudioTags(buffer)
+      setDemoProgress(98)
       const next: Project = {
         id: uid('project'),
         title: tags.title?.trim() || DEMO_TITLE,
@@ -697,6 +739,7 @@ export default function App() {
       toast(t('toast.demoFailed'), { tone: 'error' })
     } finally {
       setBusy(null)
+      setDemoProgress(0)
     }
   }, [busy, startStudio, t, toast])
 
@@ -981,6 +1024,7 @@ export default function App() {
       {view === 'home' ? (
         <Home
           busy={busy === 'demo'}
+          demoProgress={demoProgress}
           sessionTitle={homeSessionTitle}
           onImport={openAudioPicker}
           onLoadDemo={() => requestReplace(() => void loadDemo())}
